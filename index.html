@@ -479,6 +479,8 @@ var DOT_COLOR_NAMES = ['검정', '빨강', '파랑', '초록', '주황', '보라
 var TITLE_SIZE = 38, TITLE_WEIGHT = 800, TITLE_BASE_MUL = 0.86, TITLE_BLOCK_MUL = 1.05;
 var GEO = { dx: 40, dy: 48, padL: 18, padR: 20, padT: 16, padB: 16, marksH: 26, dotR: 13, barreH: 24, lw: 2.2, nutH: 7 };
 var EXPORT_SCALE = 3;
+/* 안 누른 줄(점·바레 없음)은 항상 POS_OPEN(0, O) 또는 POS_MUTE(-1, X)만 쓴다 — 빈칸(POS_NONE=-2) 상태 없음.
+   POS_NONE 은 예전 저장 데이터(빈칸)를 읽어 O(개방)로 보정할 때만 인식하는 레거시 값이다. */
 var POS_NONE = -2, POS_MUTE = -1, POS_OPEN = 0;
 
 var INSTRUMENTS = {
@@ -491,7 +493,7 @@ var INSTRUMENTS = {
 function pr(title, abs, fingers, barres){
   return { title: title, abs: abs, fingers: fingers || [], barres: barres || [] };
 }
-/* abs: 줄 순서(왼쪽=낮은 음) · -2 표시 없음 · -1 뮤트(X) · 0 개방(O) · 1+ 실제 프렛 번호
+/* abs: 줄 순서(왼쪽=낮은 음) · -1 뮤트(X) · 0 개방(O) · 1+ 실제 프렛 번호 (안 누른 줄은 항상 O 또는 X)
    barres: [시작줄, 끝줄, 프렛, 손가락] (프렛은 절대 프렛 번호) */
 var PRESETS = {
   guitar: [
@@ -540,30 +542,30 @@ var PRESETS = {
     pr('Bm', [4, 2, 2, 2], ['3', '1', '1', '1'], [[1, 3, 2, '1']])
   ],
   bass4: [
-    pr('E', [0, -2, -2, -2], ['', '', '', '']),
-    pr('F', [1, -2, -2, -2], ['1', '', '', '']),
-    pr('G', [3, -2, -2, -2], ['2', '', '', '']),
-    pr('A', [-2, 0, -2, -2], ['', '', '', '']),
-    pr('B', [-2, 2, -2, -2], ['', '2', '', '']),
-    pr('C', [-2, 3, -2, -2], ['', '3', '', '']),
-    pr('D', [-2, -2, 0, -2], ['', '', '', '']),
-    pr('B♭', [-2, 1, -2, -2], ['', '1', '', '']),
-    pr('E 옥타브', [0, -2, 2, -2], ['', '', '2', '']),
-    pr('G 옥타브', [3, -2, 5, -2], ['1', '', '3', '']),
-    pr('C 옥타브', [-2, 3, -2, 5], ['', '1', '', '3']),
-    pr('A 옥타브', [5, -2, 7, -2], ['1', '', '3', ''])
+    pr('E', [0, -1, -1, -1], ['', '', '', '']),
+    pr('F', [1, -1, -1, -1], ['1', '', '', '']),
+    pr('G', [3, -1, -1, -1], ['2', '', '', '']),
+    pr('A', [-1, 0, -1, -1], ['', '', '', '']),
+    pr('B', [-1, 2, -1, -1], ['', '2', '', '']),
+    pr('C', [-1, 3, -1, -1], ['', '3', '', '']),
+    pr('D', [-1, -1, 0, -1], ['', '', '', '']),
+    pr('B♭', [-1, 1, -1, -1], ['', '1', '', '']),
+    pr('E 옥타브', [0, -1, 2, -1], ['', '', '2', '']),
+    pr('G 옥타브', [3, -1, 5, -1], ['1', '', '3', '']),
+    pr('C 옥타브', [-1, 3, -1, 5], ['', '1', '', '3']),
+    pr('A 옥타브', [5, -1, 7, -1], ['1', '', '3', ''])
   ],
   bass5: [
-    pr('B', [0, -2, -2, -2, -2], ['', '', '', '', '']),
-    pr('C', [-2, -2, 3, -2, -2], ['', '', '3', '', '']),
-    pr('D', [-2, -2, -2, 0, -2], ['', '', '', '', '']),
-    pr('E', [-2, 0, -2, -2, -2], ['', '', '', '', '']),
-    pr('F', [-2, 1, -2, -2, -2], ['', '1', '', '', '']),
-    pr('G', [-2, 3, -2, -2, -2], ['', '2', '', '', '']),
-    pr('A', [-2, -2, 0, -2, -2], ['', '', '', '', '']),
-    pr('B♭', [-2, -2, 1, -2, -2], ['', '', '1', '', '']),
-    pr('G 옥타브', [-2, 3, -2, 5, -2], ['', '1', '', '3', '']),
-    pr('C 옥타브', [-2, -2, 3, -2, 5], ['', '', '1', '', '3'])
+    pr('B', [0, -1, -1, -1, -1], ['', '', '', '', '']),
+    pr('C', [-1, -1, 3, -1, -1], ['', '', '3', '', '']),
+    pr('D', [-1, -1, -1, 0, -1], ['', '', '', '', '']),
+    pr('E', [-1, 0, -1, -1, -1], ['', '', '', '', '']),
+    pr('F', [-1, 1, -1, -1, -1], ['', '1', '', '', '']),
+    pr('G', [-1, 3, -1, -1, -1], ['', '2', '', '', '']),
+    pr('A', [-1, -1, 0, -1, -1], ['', '', '', '', '']),
+    pr('B♭', [-1, -1, 1, -1, -1], ['', '', '1', '', '']),
+    pr('G 옥타브', [-1, 3, -1, 5, -1], ['', '1', '', '3', '']),
+    pr('C 옥타브', [-1, -1, 3, -1, 5], ['', '', '1', '', '3'])
   ]
 };
 
@@ -674,7 +676,7 @@ function dictEntryToDiagram(entry, id){
   for (var i = 0; i < 6; i++){
     var f = entry.abs[i];
     if (f > 0) pos.push(clamp(f - startFret + 1, 1, frets));
-    else pos.push(f === -1 || f === 0 ? f : POS_NONE);
+    else pos.push(f === -1 ? POS_MUTE : POS_OPEN);
     fingers.push(entry.fingers[i] ? String(entry.fingers[i]) : '');
   }
   var barres = [];
@@ -739,7 +741,7 @@ function ensureGuitarStandard(){
   state.instrument = 'guitar'; state.strings = 6; state.tuning = std.slice();
   state.diagrams.forEach(function(d){
     var pos = [], fin = [];
-    for (var i = 0; i < 6; i++){ pos.push(i < old ? d.pos[i] : POS_NONE); fin.push(i < old ? d.fingers[i] : ''); }
+    for (var i = 0; i < 6; i++){ var op = i < old ? d.pos[i] : POS_OPEN; if (!(op === POS_MUTE || op >= 1)) op = POS_OPEN; pos.push(op); fin.push(i < old ? d.fingers[i] : ''); }
     d.pos = pos; d.fingers = fin;
     if (d.barres && d.barres.length){
       var out = [];
@@ -836,9 +838,9 @@ function diagramFromPreset(st, pre, id){
   startFret = clamp(startFret, 1, 15);
   var pos = [], fingers = [];
   for (var i = 0; i < st.strings; i++){
-    var f = (i < abs.length) ? abs[i] : POS_NONE;
+    var f = (i < abs.length) ? abs[i] : POS_OPEN;
     if (f > 0) pos.push(clamp(f - startFret + 1, 1, frets));
-    else pos.push(f === -1 || f === 0 ? f : POS_NONE);
+    else pos.push(f === -1 ? POS_MUTE : POS_OPEN);
     fingers.push((pre.fingers && pre.fingers[i]) ? String(pre.fingers[i]) : '');
   }
   var barres = [];
@@ -897,10 +899,17 @@ function normalizeDiagram(rd, id, strings){
   var startFret = clamp(Math.round(Number(rd.startFret)) || 1, 1, 15);
   var pos = [], fingers = [];
   for (var s = 0; s < strings; s++){
-    var p = (rd.pos && rd.pos[s] != null) ? Math.round(Number(rd.pos[s])) : POS_NONE;
-    if (!isFinite(p)) p = POS_NONE;
-    if (p < POS_NONE) p = POS_NONE;
-    if (p > frets) p = POS_NONE;
+    // 예전 데이터의 빈칸(-2 · null · '' · 'none')이나 범위 밖 값은 모두 개방(O, 0)으로 보정 — 안 누른 줄에 빈칸 없음
+    var raw = (rd.pos && rd.pos[s] != null) ? rd.pos[s] : '';
+    var p;
+    if (raw === '' || String(raw).toLowerCase() === 'none'){
+      p = POS_OPEN;
+    } else {
+      p = Math.round(Number(raw));
+      if (!isFinite(p)) p = POS_OPEN;
+      if (p === POS_NONE || p < POS_MUTE) p = POS_OPEN;
+      if (p > frets) p = POS_OPEN;
+    }
     pos.push(p);
     fingers.push(String((rd.fingers && rd.fingers[s]) || '').slice(0, 3));
   }
@@ -915,6 +924,10 @@ function normalizeDiagram(rd, id, strings){
       barres.push({ from: Math.min(from, to), to: Math.max(from, to), row: row, finger: String(b.finger || '').slice(0, 3) });
     });
   }
+  // 바레가 덮은 줄은 누르는 줄(pos=바레 행)로 맞춰 상단 O/X를 숨긴다
+  barres.forEach(function(b){
+    for (var i = b.from; i <= b.to; i++){ if (!(pos[i] >= 1 && pos[i] <= frets)){ pos[i] = b.row; fingers[i] = ''; } }
+  });
   return { id: id, title: String(rd.title == null ? '' : rd.title).slice(0, 40), pos: pos, fingers: fingers, barres: barres,
     color: isHex6(rd.color) ? rd.color : DOT_COLORS[0], startFret: startFret, frets: frets };
 }
@@ -1306,11 +1319,13 @@ function diagramFrag(diag, st, opts){
     }
     for (var mi = 0; mi < m.n; mi++){
       var mp = diag.pos[mi], mx = gL + mi * GEO.dx;
-      if (mp === 0){
-        t.push('<circle class="open-mark" data-top-string="' + mi + '" cx="' + mx + '" cy="' + markY + '" r="7.5" fill="none" stroke="' + INK + '" stroke-width="2.4"></circle>');
-      } else if (mp === -1){
+      var mpPressed = (mp >= 1 && mp <= diag.frets);   // 프렛 점/바레가 있는 줄 — 상단 표시 숨김
+      if (mp === POS_MUTE){
         var q = 5.6;
         t.push('<path class="mute-mark" data-top-string="' + mi + '" d="M' + round2(mx - q) + ' ' + round2(markY - q) + ' L' + round2(mx + q) + ' ' + round2(markY + q) + ' M' + round2(mx + q) + ' ' + round2(markY - q) + ' L' + round2(mx - q) + ' ' + round2(markY + q) + '" stroke="' + INK + '" stroke-width="2.6" stroke-linecap="round" fill="none"></path>');
+      } else if (!mpPressed){
+        // 안 누른 줄은 항상 O(개방) 또는 X(뮤트)만 — 빈칸 없음
+        t.push('<circle class="open-mark" data-top-string="' + mi + '" cx="' + mx + '" cy="' + markY + '" r="7.5" fill="none" stroke="' + INK + '" stroke-width="2.4"></circle>');
       }
     }
   }
@@ -1692,7 +1707,8 @@ function deleteDiagram(id){
 function cycleTop(id, s){
   var d = findDiag(id); if (!d || s < 0 || s >= state.strings) return;
   var cur = d.pos[s];
-  var next = (cur === 0) ? POS_MUTE : (cur === -1) ? POS_NONE : POS_OPEN;
+  // 안 누른 줄은 O ↔ X 2단계 토글 (빈칸 없음). 누른 줄(점·바레) 위쪽을 누르면 개방(O)으로.
+  var next = (cur === POS_OPEN) ? POS_MUTE : POS_OPEN;
   pushUndo();
   // 바레에 속해 있던 줄이면 바레를 풀고 나머지 줄은 점으로 남긴다
   if (cur >= 1){
@@ -1718,8 +1734,9 @@ function nextAutoFinger(d){
 }
 function toggleDot(id, s, r){
   var d = findDiag(id); if (!d || s < 0 || s >= state.strings || !(r >= 1 && r <= d.frets)) return;
+  if (d.pos[s] === r && (d.barres || []).some(function(b){ return b.row === r && s >= b.from && s <= b.to; })) return; // 바레가 덮은 줄 — 바레 막대 클릭으로 제거
   pushUndo();
-  if (d.pos[s] === r){ d.pos[s] = POS_NONE; d.fingers[s] = ''; }
+  if (d.pos[s] === r){ d.pos[s] = POS_OPEN; d.fingers[s] = ''; }   // 점 제거 → 안 누른 줄은 개방(O)으로 복귀
   else {
     d.pos[s] = r; d.fingers[s] = '';
     if (state.autoFinger !== false){ var af = nextAutoFinger(d); if (af) d.fingers[s] = af; }
@@ -1731,7 +1748,7 @@ function removeBarre(id, idx){
   var d = findDiag(id); if (!d) return;
   var b = d.barres[idx]; if (!b) return;
   pushUndo();
-  for (var i = b.from; i <= b.to; i++){ if (d.pos[i] === b.row) d.pos[i] = POS_NONE; d.fingers[i] = ''; }
+  for (var i = b.from; i <= b.to; i++){ if (d.pos[i] === b.row) d.pos[i] = POS_OPEN; d.fingers[i] = ''; }   // 바레 제거 → 덮였던 줄은 개방(O)으로 복귀
   d.barres.splice(idx, 1);
   sel = null;
   save(); renderSheet(); syncInspector(); updateUndoUI();
@@ -1747,7 +1764,7 @@ function toggleBarre(id, from, to, row){
   d.barres.forEach(function(b, i){ if (b.row === row && b.from === from && b.to === to) ex = i; });
   if (ex >= 0){
     var eb = d.barres[ex];
-    for (var i = eb.from; i <= eb.to; i++){ if (d.pos[i] === eb.row) d.pos[i] = POS_NONE; d.fingers[i] = ''; }
+    for (var i = eb.from; i <= eb.to; i++){ if (d.pos[i] === eb.row) d.pos[i] = POS_OPEN; d.fingers[i] = ''; }
     d.barres.splice(ex, 1);
   } else {
     d.barres = d.barres.filter(function(b){ return !(b.row === row && !(b.to < from || b.from > to)); });
@@ -1781,7 +1798,7 @@ function deleteSelectedItem(){
   if (sel.kind === 'dot'){
     if (!(d.pos[sel.string] >= 1)) return;
     pushUndo();
-    d.pos[sel.string] = POS_NONE; d.fingers[sel.string] = '';
+    d.pos[sel.string] = POS_OPEN; d.fingers[sel.string] = '';
     sel = null;
     save(); renderSheet(); syncInspector(); updateUndoUI();
   } else if (sel.kind === 'barre'){
@@ -1819,7 +1836,7 @@ function setFretsValue(n){
   pushUndo('fr:' + d.id);
   var old = d.frets;
   if (n < old){
-    for (var i = 0; i < state.strings; i++){ if (d.pos[i] > n){ d.pos[i] = POS_NONE; d.fingers[i] = ''; } }
+    for (var i = 0; i < state.strings; i++){ if (d.pos[i] > n){ d.pos[i] = POS_OPEN; d.fingers[i] = ''; } }
     d.barres = d.barres.filter(function(b){ return b.row <= n; });
   }
   d.frets = n;
