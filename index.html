@@ -57,6 +57,9 @@ code{font-family:'D2Coding','Noto Sans Mono CJK KR',ui-monospace,Consolas,monosp
 .stepper.wide{display:flex;padding:2px 4px 2px 6px}
 .stepper.wide b{flex:1;font-size:12.5px}
 .stepper.wide button{width:26px;height:25px}
+.stepper input.step-num{flex:1;width:100%;min-width:28px;border:0;background:transparent;text-align:center;font-family:inherit;font-size:12.5px;font-weight:800;color:#111827;padding:2px 0;outline:none;border-radius:6px;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
+.stepper input.step-num::-webkit-outer-spin-button,.stepper input.step-num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.stepper input.step-num:focus{background:var(--accent-2);box-shadow:inset 0 0 0 1.5px var(--accent)}
 .tg{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;color:#64748b;background:#fff}
 .tg .led{width:7px;height:7px;border-radius:50%;background:#cbd5e1;display:inline-block;flex:none}
 .tg.on{background:var(--accent-2);border-color:#c7d2fe;color:var(--accent)}
@@ -186,6 +189,25 @@ body.sidebar-open .sb-backdrop{opacity:1;pointer-events:auto}
 .dict-foot{flex:none;padding:8px 16px;border-top:1px solid var(--line);font-size:11.5px;color:#7c8798;background:#fff}
 .dict-count{font-size:11.5px;color:#64748b;font-weight:700;margin-left:6px}
 
+/* ☁️ Supabase 동기화 */
+.sync-btn{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.sync-dot{width:9px;height:9px;border-radius:50%;background:#cbd5e1;flex:none;box-shadow:0 0 0 2px #f1f5f9}
+.sync-btn[data-state="ok"] .sync-dot{background:#22c55e}
+.sync-btn[data-state="syncing"] .sync-dot{background:#3b82f6;animation:syncPulse 1s ease-in-out infinite}
+.sync-btn[data-state="err"] .sync-dot{background:#dc2626}
+@keyframes syncPulse{0%,100%{opacity:1}50%{opacity:.3}}
+.sync-panel{width:min(620px,100%);height:auto;max-height:min(90vh,760px)}
+.sync-body{padding:12px 16px 16px;overflow-y:auto;background:#f8fafc}
+.sync-desc{font-size:12px;line-height:1.6;color:#475569;margin:0 0 10px}
+.sync-sql-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 4px}
+.sync-sql-h b{font-size:11.5px;color:#64748b}
+.sync-sql{margin:0;font-family:ui-monospace,Consolas,monospace;font-size:11px;line-height:1.55;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:10px 12px;overflow:auto;white-space:pre;max-height:170px}
+.sync-btns{margin-top:12px}
+.status-line{font-size:11.5px;line-height:1.5;font-weight:700;border-radius:9px;padding:8px 10px;margin-top:10px;background:#f1f5f9;color:#475569}
+.status-line[data-state="ok"]{background:#ecfdf5;color:#047857}
+.status-line[data-state="syncing"]{background:#eff6ff;color:#1d4ed8}
+.status-line[data-state="err"]{background:#fef2f2;color:#b91c1c}
+
 /* title inline editor */
 .title-editor{position:fixed;z-index:80;font-family:Pretendard,'Noto Sans KR','Noto Sans CJK KR','Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;font-weight:800;border:2px solid var(--accent);border-radius:8px;padding:0 6px;outline:none;background:#fff;text-align:center;color:var(--ink);box-shadow:0 8px 24px rgba(15,23,42,.16)}
 
@@ -221,6 +243,8 @@ body.sidebar-open .sb-backdrop{opacity:1;pointer-events:auto}
       <span class="tb-div"></span>
       <button type="button" id="btnAdd" title="이 코드표에 코드 칸 추가">＋ 코드 추가</button>
       <button type="button" id="btnClear" class="danger-ghost" title="이 코드표를 모두 비우기">초기화</button>
+      <span class="tb-div"></span>
+      <button type="button" id="btnSync" class="sync-btn" data-state="off" aria-haspopup="dialog" title="☁️ Supabase 클라우드 동기화 설정"><span class="sync-dot" id="syncDot" aria-hidden="true"></span>☁️ 동기화</button>
     </div>
   </header>
 
@@ -242,6 +266,7 @@ body.sidebar-open .sb-backdrop{opacity:1;pointer-events:auto}
       <div class="rb-body">
         <button type="button" class="tg on" id="tgTuning" aria-pressed="true"><i class="led"></i>튜닝 라벨</button>
         <button type="button" class="tg on" id="tgFingers" aria-pressed="true"><i class="led"></i>손가락 번호</button>
+        <button type="button" class="tg on" id="tgAutoFinger" aria-pressed="true" title="새 점·바레를 추가할 때마다 클릭한 순서대로 아직 안 쓰인 가장 작은 번호(1 → 2 → 3 → 4)를 자동으로 붙여요"><i class="led"></i>자동 손가락 번호</button>
         <button type="button" class="tg on" id="tgMarks" aria-pressed="true"><i class="led"></i>O / X 표시</button>
       </div>
     </div>
@@ -277,8 +302,8 @@ body.sidebar-open .sb-backdrop{opacity:1;pointer-events:auto}
         <div class="sec-title"><span>선택한 코드</span><span class="count" id="inspCount">1 / 5</span></div>
         <label class="fld"><span>코드 제목</span><input type="text" id="inpTitle" class="txt title-inp" placeholder="예: C, Fmaj7, Bm7" maxlength="40" autocomplete="off" spellcheck="false"></label>
         <div class="field-row">
-          <div class="fld"><span>시작 프렛</span><div class="stepper wide" title="시작 프렛 (1~15) — 1보다 크면 너트 대신 ‘Nfr’ 표시"><button type="button" id="sfMinus" aria-label="시작 프렛 내리기">−</button><b id="startFretVal">1</b><button type="button" id="sfPlus" aria-label="시작 프렛 올리기">+</button></div></div>
-          <div class="fld"><span>프렛 수</span><div class="stepper wide" title="보여 줄 프렛 칸 수 (3~6)"><button type="button" id="frMinus" aria-label="프렛 수 줄이기">−</button><b id="fretsVal">4</b><button type="button" id="frPlus" aria-label="프렛 수 늘리기">+</button></div></div>
+          <div class="fld"><span>시작 프렛</span><div class="stepper wide" title="시작 프렛 (1~15) — 1보다 크면 너트 대신 ‘Nfr’ 표시"><button type="button" id="sfMinus" aria-label="시작 프렛 내리기">−</button><input type="number" id="startFretVal" class="step-num" min="1" max="15" step="1" value="1" inputmode="numeric" aria-label="시작 프렛 (1~15) 숫자 직접 입력"><button type="button" id="sfPlus" aria-label="시작 프렛 올리기">+</button></div></div>
+          <div class="fld"><span>프렛 수</span><div class="stepper wide" title="보여 줄 프렛 칸 수 (3~6)"><button type="button" id="frMinus" aria-label="프렛 수 줄이기">−</button><input type="number" id="fretsVal" class="step-num" min="3" max="6" step="1" value="5" inputmode="numeric" aria-label="프렛 수 (3~6) 숫자 직접 입력"><button type="button" id="frPlus" aria-label="프렛 수 늘리기">+</button></div></div>
         </div>
         <div class="fld"><span>점 색상</span><div class="sw-row" id="colorRow"></div></div>
         <div class="btn-row"><button type="button" id="btnDup">⧉ 복제</button><button type="button" id="btnDel" class="danger-ghost">✕ 삭제</button></div>
@@ -402,6 +427,36 @@ body.sidebar-open .sb-backdrop{opacity:1;pointer-events:auto}
   </div>
 </div>
 
+<div class="dict-wrap" id="syncWrap" aria-hidden="true">
+  <div class="dict-panel sync-panel" role="dialog" aria-modal="true" aria-labelledby="syncTitle">
+    <div class="dict-head">
+      <b id="syncTitle">☁️ 클라우드 동기화 <span>Supabase 공용 app_docs · PC·폰 보관함 자동 맞춤</span></b>
+      <button type="button" id="syncClose" class="icon-btn" aria-label="동기화 설정 닫기" title="닫기 (Esc)">×</button>
+    </div>
+    <div class="sync-body">
+      <p class="sync-desc">지세님의 <b>Supabase 프로젝트</b>에 보관함(코드표·폴더·삭제 기록)을 보관해서 PC·폰 어디서든 같은 보관함을 쓰게 해요. <b>Project Settings → API</b>의 <b>Project URL</b>(…supabase.co)과 <b>anon public</b> 키를 붙여넣고 <b>저장 및 동기화</b>를 누르면 돼요. 입력값은 이 브라우저(localStorage)에만 저장되고 소스 코드에는 들어가지 않아요.</p>
+      <label class="fld"><span>Project URL</span><input type="url" id="syncUrl" class="txt mono" placeholder="예: 프로젝트ID.supabase.co" autocomplete="off" spellcheck="false"></label>
+      <label class="fld"><span>anon public 키</span><input type="text" id="syncKey" class="txt mono" placeholder="anon public 키를 붙여넣으세요" autocomplete="off" spellcheck="false"></label>
+      <div class="sync-sql-h"><b>준비 SQL — Supabase SQL Editor에서 1회 실행</b><button type="button" id="btnCopySql">📋 SQL 복사</button></div>
+      <pre class="sync-sql" id="syncSql">create table if not exists public.app_docs (
+  id text primary key,
+  data jsonb not null,
+  updated_at bigint not null default (extract(epoch from now()) * 1000)::bigint
+);
+alter table public.app_docs enable row level security;
+drop policy if exists "app_docs_anon_all" on public.app_docs;
+create policy "app_docs_anon_all" on public.app_docs for all using (true) with check (true);
+grant select, insert, update, delete on public.app_docs to anon, authenticated;</pre>
+      <div class="btn-row sync-btns">
+        <button type="button" id="btnSyncSave" class="primary">저장 및 동기화</button>
+        <button type="button" id="btnSyncNow">지금 동기화</button>
+        <button type="button" id="btnSyncOff" class="danger-ghost">연결 해제</button>
+      </div>
+      <div class="status-line" id="syncStatus" data-state="off">아직 연결하지 않았어요 — 이 브라우저(localStorage)에만 저장됩니다.</div>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -410,6 +465,11 @@ body.sidebar-open .sb-backdrop{opacity:1;pointer-events:auto}
    상수 · 악기 프리셋 · 예시 코드
    ============================================================ */
 var STORE_KEY = 'chord-diagram-v1';
+var DEFAULT_FRETS = 5;
+var SYNC_CFG_KEY = 'chord-diagram-sync-v1';
+var SYNC_ROW_ID = 'chord-diagram:library';
+var SYNC_DEBOUNCE_MS = 1500;
+var SYNC_AUTO_MIN_MS = 2000;
 var FONT_STACK = "Pretendard,'Noto Sans KR','Noto Sans CJK KR','Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif";
 var FONT_ATTR = "Pretendard, 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif";
 var INK = '#111827';
@@ -588,18 +648,18 @@ function buildDict(){
       var ov = OPEN_VOICINGS[key];
       if (ov){
         DICT_ENTRIES.push({ id: key + '|open', root: root, q: ql.q, qualLabel: ql.label, kor: ql.kor, form: 'open', formLabel: DICT_FORM_LABELS.open, title: key,
-          abs: ov.abs.slice(), fingers: ov.f.slice(), barres: (ov.b || []).map(function(b){ return b.slice(); }), startFret: ov.sf || 1, frets: 4 });
+          abs: ov.abs.slice(), fingers: ov.f.slice(), barres: (ov.b || []).map(function(b){ return b.slice(); }), startFret: ov.sf || 1, frets: DEFAULT_FRETS });
       }
       var rf = (NOTE_PC[root] - 4 + 12) % 12; if (rf === 0) rf = 12; // 6번 줄(E) 루트 프렛 — E는 12fr
       var ef = DICT_EFORM[ql.q];
       DICT_ENTRIES.push({ id: key + '|eform', root: root, q: ql.q, qualLabel: ql.label, kor: ql.kor, form: 'eform', formLabel: DICT_FORM_LABELS.eform, title: key,
         abs: ef.off.map(function(o){ return o < 0 ? o : rf + o; }), fingers: ef.f.slice(),
-        barres: ef.b.map(function(b){ return [b[0], b[1], rf + b[2], b[3]]; }), startFret: rf, frets: 4 });
+        barres: ef.b.map(function(b){ return [b[0], b[1], rf + b[2], b[3]]; }), startFret: rf, frets: DEFAULT_FRETS });
       var af0 = (NOTE_PC[root] - 9 + 12) % 12; if (af0 === 0) af0 = 12; // 5번 줄(A) 루트 프렛 — A는 12fr
       var af = DICT_AFORM[ql.q];
       DICT_ENTRIES.push({ id: key + '|aform', root: root, q: ql.q, qualLabel: ql.label, kor: ql.kor, form: 'aform', formLabel: DICT_FORM_LABELS.aform, title: key,
         abs: af.off.map(function(o){ return o < 0 ? o : af0 + o; }), fingers: af.f.slice(),
-        barres: af.b.map(function(b){ return [b[0], b[1], af0 + b[2], b[3]]; }), startFret: af0, frets: 4 });
+        barres: af.b.map(function(b){ return [b[0], b[1], af0 + b[2], b[3]]; }), startFret: af0, frets: DEFAULT_FRETS });
     });
   });
 }
@@ -609,7 +669,7 @@ function dictFind(id){
 }
 function dictEntryToDiagram(entry, id){
   var startFret = clamp(entry.startFret || 1, 1, 15);
-  var frets = entry.frets || 4;
+  var frets = entry.frets || DEFAULT_FRETS;
   var pos = [], fingers = [];
   for (var i = 0; i < 6; i++){
     var f = entry.abs[i];
@@ -751,8 +811,8 @@ function baseWorking(inst){
     bg: 'white', bgColor: '#ffffff', cols: 3, diagrams: [], selectedId: null };
 }
 function blankDiagram(st, opts){
-  var d = { id: uid('d'), title: '', pos: [], fingers: [], barres: [], color: DOT_COLORS[0], startFret: 1, frets: 4 };
-  for (var i = 0; i < (st ? st.strings : 6); i++){ d.pos.push(POS_NONE); d.fingers.push(''); }
+  var d = { id: uid('d'), title: '', pos: [], fingers: [], barres: [], color: DOT_COLORS[0], startFret: 1, frets: DEFAULT_FRETS };
+  for (var i = 0; i < (st ? st.strings : 6); i++){ d.pos.push(POS_OPEN); d.fingers.push(''); }
   if (opts) for (var k in opts) if (Object.prototype.hasOwnProperty.call(opts, k)) d[k] = opts[k];
   return d;
 }
@@ -761,17 +821,17 @@ function diagramFromPreset(st, pre, id){
   var maxF = 1, minF = 99;
   abs.forEach(function(f){ if (f > 0){ maxF = Math.max(maxF, f); minF = Math.min(minF, f); } });
   barA.forEach(function(b){ maxF = Math.max(maxF, b[2]); minF = Math.min(minF, b[2]); });
-  var startFret = 1, frets = Math.max(4, maxF);
+  var startFret = 1, frets = Math.max(DEFAULT_FRETS, maxF);
   if (frets > 6){
-    frets = 4; startFret = Math.max(1, maxF - 3);
+    frets = DEFAULT_FRETS; startFret = Math.max(1, maxF - (DEFAULT_FRETS - 1));
     if (startFret > minF) startFret = Math.max(1, minF);
-    frets = clamp(Math.max(4, maxF - startFret + 1), 3, 6);
+    frets = clamp(Math.max(DEFAULT_FRETS, maxF - startFret + 1), 3, 6);
   } else if (barA.length && minF >= 2){
     // 바레가 가장 낮은 프렛이면 그 프렛을 첫 칸으로 (예: Bm/Bm7/F♯m/B♭ → 2fr)
     var barMin = 99, isLowest = true;
     barA.forEach(function(b){ barMin = Math.min(barMin, b[2]); });
     abs.forEach(function(f){ if (f > 0 && f < barMin) isLowest = false; });
-    if (isLowest){ startFret = barMin; frets = clamp(Math.max(4, maxF - startFret + 1), 3, 6); }
+    if (isLowest){ startFret = barMin; frets = clamp(Math.max(DEFAULT_FRETS, maxF - startFret + 1), 3, 6); }
   }
   startFret = clamp(startFret, 1, 15);
   var pos = [], fingers = [];
@@ -825,11 +885,15 @@ function defaultState(){
   st.activeFolder = 'all';
   st.sortMode = 'recent';
   st.sidebarOpen = false;
+  st.deletedIds = {};
+  st.pristine = true;     // 기본 샘플만 있는 새 상태 — 첫 연결 때 서버 보관함이 있으면 서버 것을 받는다
+  st.libUpdatedAt = 0;
+  st.autoFinger = true;   // 자동 손가락 번호 기본 ON
   return st;
 }
 
 function normalizeDiagram(rd, id, strings){
-  var frets = clamp(Math.round(Number(rd.frets)) || 4, 3, 6);
+  var frets = clamp(Math.round(Number(rd.frets)) || DEFAULT_FRETS, 3, 6);
   var startFret = clamp(Math.round(Number(rd.startFret)) || 1, 1, 15);
   var pos = [], fingers = [];
   for (var s = 0; s < strings; s++){
@@ -895,11 +959,12 @@ function normalizeSheetRecord(raw){
 }
 function normalizeState(raw){
   if (!raw || typeof raw !== 'object') return null;
-  var st = { version: 1, folders: [], sheets: [], currentSheetId: '', activeFolder: 'all', sortMode: 'recent', sidebarOpen: false };
+  var st = { version: 1, folders: [], sheets: [], currentSheetId: '', activeFolder: 'all', sortMode: 'recent', sidebarOpen: false, deletedIds: {}, pristine: false, libUpdatedAt: 0, autoFinger: true };
   if (Array.isArray(raw.folders)){
     raw.folders.forEach(function(f){
       if (f && typeof f.id === 'string' && f.id && typeof f.name === 'string' && f.name.trim()){
-        st.folders.push({ id: f.id, name: f.name.trim().slice(0, 40), createdAt: Number(f.createdAt) || Date.now() });
+        var fct = Number(f.createdAt) || Date.now();
+        st.folders.push({ id: f.id, name: f.name.trim().slice(0, 40), createdAt: fct, updatedAt: Number(f.updatedAt) || fct });
       }
     });
   }
@@ -932,6 +997,15 @@ function normalizeState(raw){
   st.sortMode = (raw.sortMode === 'name' || raw.sortMode === 'fav') ? raw.sortMode : 'recent';
   st.activeFolder = (typeof raw.activeFolder === 'string') ? raw.activeFolder : 'all';
   if (st.activeFolder !== 'all' && st.activeFolder !== 'fav' && st.activeFolder !== 'none' && !fids[st.activeFolder]) st.activeFolder = 'all';
+  if (raw.deletedIds && typeof raw.deletedIds === 'object' && !Array.isArray(raw.deletedIds)){
+    Object.keys(raw.deletedIds).forEach(function(k){
+      var t = Number(raw.deletedIds[k]);
+      if (k && isFinite(t) && t > 0) st.deletedIds[k] = Math.round(t);
+    });
+  }
+  st.pristine = !!raw.pristine;
+  st.libUpdatedAt = Number(raw.libUpdatedAt) || 0;
+  st.autoFinger = raw.autoFinger !== false;
   st.sidebarOpen = !!raw.sidebarOpen;
   return st;
 }
@@ -974,8 +1048,25 @@ function sheetToWorking(sheet){
 function flushWorking(){
   if (workDirty){ syncCurrentSheet(); workDirty = false; }
 }
+function libSignature(){
+  var parts = [];
+  (state.folders || []).forEach(function(f){ parts.push('f:' + f.id + ':' + (f.updatedAt || 0) + ':' + f.name); });
+  (state.sheets || []).forEach(function(s){ parts.push('s:' + s.id + ':' + (s.updatedAt || 0) + ':' + (s.name || '') + ':' + (s.folderId || '') + ':' + (s.favorite ? 1 : 0)); });
+  var del = state.deletedIds || {};
+  Object.keys(del).sort().forEach(function(k){ parts.push('x:' + k + ':' + del[k]); });
+  return parts.join('|');
+}
+var lastLibSig = null;
 function doSave(){
   if (workDirty){ if (syncCurrentSheet()) workDirty = false; if (typeof renderSheetList === 'function') renderSheetList(); }
+  var sig = libSignature();
+  var changed = (lastLibSig !== null && sig !== lastLibSig);
+  lastLibSig = sig;
+  if (changed){
+    state.pristine = false;
+    state.libUpdatedAt = Date.now();
+    if (typeof scheduleSyncPush === 'function' && !syncApplying) scheduleSyncPush();
+  }
   try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
 }
 function save(){ clearTimeout(saveTimer); saveTimer = setTimeout(doSave, 150); }
@@ -1361,10 +1452,11 @@ function renderInstrumentButtons(){
   if (document.activeElement !== tun) setVal(tun, state.tuning.join(' '));
 }
 function renderToggles(){
-  [['tgTuning', 'showTuning'], ['tgFingers', 'showFingers'], ['tgMarks', 'showMarks']].forEach(function(pair){
+  [['tgTuning', 'showTuning'], ['tgFingers', 'showFingers'], ['tgMarks', 'showMarks'], ['tgAutoFinger', 'autoFinger']].forEach(function(pair){
     var b = $('#' + pair[0]);
-    b.classList.toggle('on', !!state[pair[1]]);
-    b.setAttribute('aria-pressed', state[pair[1]] ? 'true' : 'false');
+    var val = (pair[1] === 'autoFinger') ? (state.autoFinger !== false) : !!state[pair[1]];
+    b.classList.toggle('on', val);
+    b.setAttribute('aria-pressed', val ? 'true' : 'false');
   });
 }
 function renderBgControls(){
@@ -1427,8 +1519,9 @@ function syncInspector(){
   setText('inspCount', (idx + 1) + ' / ' + state.diagrams.length);
   var ti = $('inpTitle');
   if (ti.value !== d.title) ti.value = d.title;
-  setText('startFretVal', d.startFret);
-  setText('fretsVal', d.frets);
+  var sfEl = $('startFretVal'), frEl = $('fretsVal');
+  if (sfEl && document.activeElement !== sfEl) setVal(sfEl, d.startFret);
+  if (frEl && document.activeElement !== frEl) setVal(frEl, d.frets);
   setText('stringsVal', state.strings);
   setText('colsVal', state.cols);
   renderColorRow();
@@ -1584,8 +1677,8 @@ function deleteDiagram(id){
   pushUndo();
   if (state.diagrams.length === 1){
     var d = state.diagrams[0];
-    d.title = ''; d.pos = new Array(state.strings).fill(POS_NONE); d.fingers = new Array(state.strings).fill('');
-    d.barres = []; d.startFret = 1; d.frets = 4;
+    d.title = ''; d.pos = new Array(state.strings).fill(POS_OPEN); d.fingers = new Array(state.strings).fill('');
+    d.barres = []; d.startFret = 1; d.frets = DEFAULT_FRETS;
     sel = null; save(); renderSheet(); syncInspector(); updateUndoUI();
     toast('코드를 비웠어요');
     return;
@@ -1615,11 +1708,22 @@ function cycleTop(id, s){
   sel = null;
   save(); renderSheet(); syncInspector(); updateUndoUI();
 }
+function nextAutoFinger(d){
+  var used = {};
+  (d.fingers || []).forEach(function(v){ if (v) used[String(v)] = true; });
+  (d.barres || []).forEach(function(b){ if (b && b.finger) used[String(b.finger)] = true; });
+  var order = ['1', '2', '3', '4'];
+  for (var i = 0; i < order.length; i++) if (!used[order[i]]) return order[i];
+  return '';
+}
 function toggleDot(id, s, r){
   var d = findDiag(id); if (!d || s < 0 || s >= state.strings || !(r >= 1 && r <= d.frets)) return;
   pushUndo();
   if (d.pos[s] === r){ d.pos[s] = POS_NONE; d.fingers[s] = ''; }
-  else { d.pos[s] = r; d.fingers[s] = ''; }
+  else {
+    d.pos[s] = r; d.fingers[s] = '';
+    if (state.autoFinger !== false){ var af = nextAutoFinger(d); if (af) d.fingers[s] = af; }
+  }
   sel = null;
   save(); renderSheet(); syncInspector(); updateUndoUI();
 }
@@ -1649,6 +1753,7 @@ function toggleBarre(id, from, to, row){
     d.barres = d.barres.filter(function(b){ return !(b.row === row && !(b.to < from || b.from > to)); });
     for (var j = from; j <= to; j++){ d.pos[j] = row; d.fingers[j] = ''; }
     d.barres.push({ from: from, to: to, row: row, finger: '' });
+    if (state.autoFinger !== false){ var baf = nextAutoFinger(d); if (baf) d.barres[d.barres.length - 1].finger = baf; }
     sel = { diagId: id, kind: 'barre', idx: d.barres.length - 1 };
   }
   save(); renderSheet(); syncInspector(); updateUndoUI();
@@ -1687,21 +1792,37 @@ function changeStartFret(delta){
   var d = selectedDiag(); if (!d) return;
   var nf = clamp(d.startFret + delta, 1, 15);
   if (nf === d.startFret) return;
-  pushUndo();
-  d.startFret = nf;
+  setStartFretValue(nf);
+}
+function setStartFretValue(n){
+  var d = selectedDiag(); if (!d) return;
+  n = Math.round(Number(n));
+  if (!isFinite(n)) return;
+  n = clamp(n, 1, 15);
+  if (n === d.startFret){ syncInspector(); return; }
+  pushUndo('sf:' + d.id);
+  d.startFret = n;
   save(); renderSheet(); syncInspector(); updateUndoUI();
 }
 function changeFrets(delta){
   var d = selectedDiag(); if (!d) return;
   var nf = clamp(d.frets + delta, 3, 6);
   if (nf === d.frets) return;
-  pushUndo();
+  setFretsValue(nf);
+}
+function setFretsValue(n){
+  var d = selectedDiag(); if (!d) return;
+  n = Math.round(Number(n));
+  if (!isFinite(n)) return;
+  n = clamp(n, 3, 6);
+  if (n === d.frets){ syncInspector(); return; }
+  pushUndo('fr:' + d.id);
   var old = d.frets;
-  if (nf < old){
-    for (var i = 0; i < state.strings; i++){ if (d.pos[i] > nf){ d.pos[i] = POS_NONE; d.fingers[i] = ''; } }
-    d.barres = d.barres.filter(function(b){ return b.row <= nf; });
+  if (n < old){
+    for (var i = 0; i < state.strings; i++){ if (d.pos[i] > n){ d.pos[i] = POS_NONE; d.fingers[i] = ''; } }
+    d.barres = d.barres.filter(function(b){ return b.row <= n; });
   }
-  d.frets = nf;
+  d.frets = n;
   clearSelIfInvalid();
   save(); renderSheet(); syncInspector(); updateUndoUI();
 }
@@ -1711,8 +1832,8 @@ function setInstrument(key){
   pushUndo();
   state.instrument = key; state.strings = p.strings; state.tuning = p.tuning.slice();
   state.diagrams.forEach(function(d){
-    d.pos = new Array(p.strings).fill(POS_NONE); d.fingers = new Array(p.strings).fill('');
-    d.barres = []; d.startFret = 1; d.frets = 4;
+    d.pos = new Array(p.strings).fill(POS_OPEN); d.fingers = new Array(p.strings).fill('');
+    d.barres = []; d.startFret = 1; d.frets = DEFAULT_FRETS;
   });
   sel = null;
   save(); renderAll(); syncInspector();
@@ -1731,7 +1852,7 @@ function applyStrings(newN){
     var pos = [], fin = [];
     for (var i = 0; i < newN; i++){
       if (i < oldN){ pos.push(d.pos[i]); fin.push(d.fingers[i]); }
-      else { pos.push(POS_NONE); fin.push(''); }
+      else { pos.push(POS_OPEN); fin.push(''); }
     }
     d.pos = pos; d.fingers = fin;
     if (d.barres && d.barres.length){
@@ -1759,6 +1880,11 @@ function toggleSetting(key){
   pushUndo();
   state[key] = !state[key];
   save(); renderSheet(); renderToggles(); syncInspector(); updateUndoUI();
+}
+function toggleAutoFinger(){
+  state.autoFinger = (state.autoFinger === false);
+  save(); renderToggles();
+  toast(state.autoFinger ? '자동 손가락 번호 ON — 새 점·바레에 1 → 2 → 3 → 4 순서로 번호가 붙어요' : '자동 손가락 번호 OFF — 새 점은 번호 없이 추가돼요');
 }
 function setBg(mode){
   if (mode !== 'white' && mode !== 'transparent') return;
@@ -1878,6 +2004,8 @@ function deleteSheet(id){
   showConfirm({ title: '코드표 삭제', message: '「' + sheetDisplayTitle(s) + '」 코드표를 보관함에서 삭제할까요?\n삭제한 코드표는 되돌릴 수 없어요.', ok: '삭제', cancel: '취소', danger: true }).then(function(ok){
     if (!ok) return;
     if (state.currentSheetId !== id) flushWorking();
+    if (!state.deletedIds) state.deletedIds = {};
+    state.deletedIds[id] = Date.now();
     state.sheets = state.sheets.filter(function(x){ return x.id !== id; });
     if (state.currentSheetId === id){
       if (!state.sheets.length) state.sheets.push(makeBlankSheet('', ''));
@@ -1896,7 +2024,7 @@ function newFolder(){
     name = name.trim();
     if (!name){ toast('이름을 입력해 주세요'); return; }
     if (state.folders.some(function(f){ return f.name.toLowerCase() === name.toLowerCase(); })){ toast('같은 이름의 폴더가 이미 있어요'); return; }
-    var f = { id: uid('f'), name: name.slice(0, 40), createdAt: Date.now() };
+    var f = { id: uid('f'), name: name.slice(0, 40), createdAt: Date.now(), updatedAt: Date.now() };
     state.folders.push(f);
     renderSheetList(); saveNow();
     toast('📁 ‘' + f.name + '’ 폴더를 만들었어요 — 코드표 오른쪽 드롭다운에서 옮길 수 있어요');
@@ -1909,7 +2037,7 @@ function renameFolder(){
     name = name.trim();
     if (!name){ toast('이름을 입력해 주세요'); return; }
     if (state.folders.some(function(o){ return o.id !== f.id && o.name.toLowerCase() === name.toLowerCase(); })){ toast('같은 이름의 폴더가 이미 있어요'); return; }
-    f.name = name.slice(0, 40); renderSheetList(); saveNow();
+    f.name = name.slice(0, 40); f.updatedAt = Date.now(); renderSheetList(); saveNow();
     toast('폴더 이름을 ‘' + f.name + '’(으)로 바꿨어요');
   });
 }
@@ -1919,8 +2047,11 @@ function deleteFolder(){
   showConfirm({ title: '폴더 삭제', message: '‘' + f.name + '’ 폴더를 삭제할까요?\n폴더 안의 코드표 ' + cnt + '개는 삭제되지 않고 ‘미분류’로 이동해요.', ok: '삭제', cancel: '취소', danger: true }).then(function(ok){
     if (!ok) return;
     flushWorking();
-    state.sheets.forEach(function(s){ if (s.folderId === f.id) s.folderId = ''; });
+    var nowDel = Date.now();
+    state.sheets.forEach(function(s){ if (s.folderId === f.id){ s.folderId = ''; s.updatedAt = nowDel; } });
     state.folders = state.folders.filter(function(x){ return x.id !== f.id; });
+    if (!state.deletedIds) state.deletedIds = {};
+    state.deletedIds[f.id] = nowDel;
     if (state.activeFolder === f.id) state.activeFolder = 'all';
     renderSheetList(); saveNow();
     toast('폴더를 삭제하고 코드표 ' + cnt + '개를 미분류로 옮겼어요');
@@ -1931,12 +2062,14 @@ function moveSheetToFolder(id, folderId){
   if (folderId && !folderNameOf(folderId)) folderId = '';
   if (s.folderId === folderId) return;
   s.folderId = folderId;
+  s.updatedAt = Date.now();
   renderSheetList(); saveNow();
   toast(folderId ? ('📁 ‘' + folderNameOf(folderId) + '’ 폴더로 옮겼어요') : '📁 미분류로 옮겼어요');
 }
 function toggleFavorite(id){
   var s = state.sheets.filter(function(x){ return x.id === id; })[0]; if (!s) return;
   s.favorite = !s.favorite;
+  s.updatedAt = Date.now();
   renderSheetList(); save();
   toast(s.favorite ? '★ 즐겨찾기에 추가했어요' : '☆ 즐겨찾기에서 뺐어요');
 }
@@ -1983,14 +2116,17 @@ function importJsonFile(file){
       state.folders.forEach(function(f){ fmap[f.id] = true; });
       var renamed = {};
       validFolders.forEach(function(f){
+        var fup = Date.now();
         if (fmap[f.id]){
           if (folderNameOf(f.id) !== f.name.trim()){
             var nid = uid('f'); renamed[f.id] = nid;
-            state.folders.push({ id: nid, name: f.name.trim().slice(0, 40), createdAt: Number(f.createdAt) || Date.now() });
+            state.folders.push({ id: nid, name: f.name.trim().slice(0, 40), createdAt: Number(f.createdAt) || Date.now(), updatedAt: fup });
+            if (state.deletedIds) delete state.deletedIds[nid];
             fmap[nid] = true;
           }
         } else {
-          state.folders.push({ id: f.id, name: f.name.trim().slice(0, 40), createdAt: Number(f.createdAt) || Date.now() });
+          state.folders.push({ id: f.id, name: f.name.trim().slice(0, 40), createdAt: Number(f.createdAt) || Date.now(), updatedAt: fup });
+          if (state.deletedIds) delete state.deletedIds[f.id];
           fmap[f.id] = true;
         }
       });
@@ -2000,6 +2136,8 @@ function importJsonFile(file){
         if (s.folderId && renamed[s.folderId]) s.folderId = renamed[s.folderId];
         if (s.folderId && !folderNameOf(s.folderId)) s.folderId = '';
         if (existing[s.id]) s.id = uid('sh');
+        s.updatedAt = Date.now();
+        if (state.deletedIds) delete state.deletedIds[s.id];
         existing[s.id] = true; state.sheets.push(s);
       });
       var first = incoming[0];
@@ -2366,7 +2504,27 @@ function bindEvents(){
   // 표시 토글
   $('tgTuning').addEventListener('click', function(){ toggleSetting('showTuning'); });
   $('tgFingers').addEventListener('click', function(){ toggleSetting('showFingers'); });
+  $('tgAutoFinger').addEventListener('click', toggleAutoFinger);
   $('tgMarks').addEventListener('click', function(){ toggleSetting('showMarks'); });
+
+  // 시작 프렛 · 프렛 수 — 숫자 직접 타이핑 (범위 클램프 + Undo 기록)
+  function bindStepNumInput(id, applyFn, getCur){
+    var el = $(id); if (!el) return;
+    function parseNum(v){ var s = String(v == null ? '' : v).replace(/[^\d]/g, ''); return s === '' ? null : parseInt(s, 10); }
+    el.addEventListener('input', function(){
+      var n = parseNum(this.value);
+      if (n === null) return;                    // 지우는 중 — change/blur에서 복원
+      applyFn(n);
+      var cur = getCur();
+      if (cur != null && String(n) !== String(cur)) setVal(this, cur);
+    });
+    function commit(){ var n = parseNum(this.value); applyFn(n === null ? (getCur() != null ? getCur() : 1) : n); var cur = getCur(); if (cur != null) setVal(this, cur); }
+    el.addEventListener('change', commit);
+    el.addEventListener('blur', commit);
+    el.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); this.blur(); } });
+  }
+  bindStepNumInput('startFretVal', function(n){ setStartFretValue(n); }, function(){ var d = selectedDiag(); return d ? d.startFret : null; });
+  bindStepNumInput('fretsVal', function(n){ setFretsValue(n); }, function(){ var d = selectedDiag(); return d ? d.frets : null; });
   // 배경
   $('bgSeg').addEventListener('click', function(e){
     var b = e.target.closest('button[data-bg]'); if (!b) return;
@@ -2498,6 +2656,7 @@ function bindEvents(){
       if ($('confirmWrap').classList.contains('open')){ closeConfirm(false); return; }
       if ($('promptWrap').classList.contains('open')){ closePrompt(null); return; }
       if ($('dictWrap').classList.contains('open')){ closeDict(); return; }
+      if ($('syncWrap') && $('syncWrap').classList.contains('open')){ closeSyncModal(); return; }
       if (!$('titleEditor').hidden){ closeTitleEditor(false); return; }
       if (sel){ sel = null; renderSheet(); syncInspector(); return; }
       if (state.sidebarOpen){ setSidebar(false); return; }
@@ -2522,6 +2681,386 @@ function bindEvents(){
 }
 
 /* ============================================================
+   ☁️ Supabase 자동 동기화 (공용 app_docs 테이블 · id = chord-diagram:library)
+   - URL·anon 키는 소스에 넣지 않고 이 브라우저 localStorage에만 저장한다.
+   - 보관함(코드표·폴더·삭제 tombstone)을 항목별 updatedAt으로 병합한다.
+   ============================================================ */
+var syncCfg = { url: '', key: '' };
+var sync = { state: 'off', lastError: '', lastSyncAt: 0, lastAttemptAt: 0, pendingAt: 0, timer: null };
+var syncApplying = false;
+var syncChain = Promise.resolve();
+
+function loadSyncConfig(){
+  syncCfg.url = ''; syncCfg.key = '';
+  try {
+    var raw = localStorage.getItem(SYNC_CFG_KEY);
+    if (raw){
+      var o = JSON.parse(raw);
+      if (o && typeof o.url === 'string' && typeof o.key === 'string'){ syncCfg.url = o.url.trim(); syncCfg.key = o.key.trim(); }
+    }
+  } catch (e){}
+}
+function saveSyncConfig(){
+  try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify({ url: syncCfg.url, key: syncCfg.key })); } catch (e){}
+}
+function syncConfigured(){ return !!(syncCfg.url && syncCfg.key); }
+function normalizeSyncUrl(u){
+  var s = String(u == null ? '' : u).trim().replace(/\/+$/, '');
+  if (!s) return '';
+  if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
+  s = s.replace(/\/rest\/v1$/i, '').replace(/\/+$/, '');
+  return s;
+}
+function syncRestBase(){ return normalizeSyncUrl(syncCfg.url) + '/rest/v1'; }
+function syncHeaders(extra){
+  var h = { 'apikey': syncCfg.key, 'Authorization': 'Bearer ' + syncCfg.key };
+  if (extra) for (var k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) h[k] = extra[k];
+  return h;
+}
+function syncStatusText(){
+  if (!syncConfigured()) return '아직 연결하지 않았어요 — 이 브라우저(localStorage)에만 저장됩니다.';
+  if (sync.state === 'syncing') return '동기화 중…';
+  if (sync.state === 'err') return '동기화 실패: ' + (sync.lastError || '알 수 없는 오류') + ' — 로컬에는 저장됨';
+  var when = sync.lastSyncAt ? ('마지막 동기화 ' + new Date(sync.lastSyncAt).toLocaleString('ko-KR')) : '연결됨 — 곧 동기화합니다';
+  return '동기화됨 · ' + when + ' · 코드표 ' + state.sheets.length + '개 · 폴더 ' + state.folders.length + '개';
+}
+function setSyncState(st, err){
+  sync.state = st;
+  sync.lastError = err ? String(err) : '';
+  var b = $('btnSync');
+  if (b){
+    b.setAttribute('data-state', st);
+    b.title = (st === 'off' && !syncConfigured()) ? '☁️ Supabase 클라우드 동기화 설정' : ('☁️ 동기화 — ' + syncStatusText());
+  }
+  var s = $('syncStatus');
+  if (s){ s.textContent = syncStatusText(); s.setAttribute('data-state', st); }
+}
+
+/* 동기화 문서 만들기 — 보관함 전체를 JSON 하나로 */
+function buildSyncDoc(){
+  flushWorking();
+  var folders = (state.folders || []).map(function(f){
+    return { id: f.id, name: String(f.name || '').slice(0, 40), createdAt: Number(f.createdAt) || 0, updatedAt: Number(f.updatedAt) || Number(f.createdAt) || 0 };
+  });
+  var sheets = JSON.parse(JSON.stringify(state.sheets || []));
+  sheets.forEach(function(s){
+    s.updatedAt = Number(s.updatedAt) || 0;
+    s.createdAt = Number(s.createdAt) || s.updatedAt || 0;
+    s.favorite = !!s.favorite;
+    s.folderId = s.folderId || '';
+    s.name = String(s.name == null ? '' : s.name);
+  });
+  var deletedIds = {};
+  var del = state.deletedIds || {};
+  Object.keys(del).forEach(function(k){ var t = Number(del[k]); if (k && isFinite(t) && t > 0) deletedIds[k] = Math.round(t); });
+  return { app: 'chord-diagram-studio', v: 2, syncedAt: Date.now(), libUpdatedAt: Number(state.libUpdatedAt) || 0,
+    folders: folders, sheets: sheets, deletedIds: deletedIds };
+}
+
+function normalizeRemoteDoc(d){
+  if (!d || typeof d !== 'object' || !Array.isArray(d.sheets)) return null;
+  var folders = [];
+  if (Array.isArray(d.folders)){
+    d.folders.forEach(function(f){
+      if (f && typeof f.id === 'string' && f.id && typeof f.name === 'string' && f.name.trim()){
+        var fct = Number(f.createdAt) || 0;
+        folders.push({ id: f.id, name: f.name.trim().slice(0, 40), createdAt: fct, updatedAt: Number(f.updatedAt) || fct || 0 });
+      }
+    });
+  }
+  var sheets = [];
+  d.sheets.forEach(function(rs){
+    var n = normalizeSheetRecord(rs);
+    if (!n) return;
+    n.updatedAt = (rs && rs.updatedAt != null) ? (Number(rs.updatedAt) || 0) : 0;
+    sheets.push(n);
+  });
+  var deletedIds = {};
+  if (d.deletedIds && typeof d.deletedIds === 'object' && !Array.isArray(d.deletedIds)){
+    Object.keys(d.deletedIds).forEach(function(k){ var t = Number(d.deletedIds[k]); if (k && isFinite(t) && t > 0) deletedIds[k] = Math.round(t); });
+  }
+  return { app: 'chord-diagram-studio', v: 2, libUpdatedAt: Number(d.libUpdatedAt) || 0, folders: folders, sheets: sheets, deletedIds: deletedIds };
+}
+
+function canonJson(v){
+  if (Array.isArray(v)) return '[' + v.map(canonJson).join(',') + ']';
+  if (v && typeof v === 'object'){
+    return '{' + Object.keys(v).sort().map(function(k){ return JSON.stringify(k) + ':' + canonJson(v[k]); }).join(',') + '}';
+  }
+  return JSON.stringify(v === undefined ? null : v);
+}
+function syncContentSig(doc){
+  return canonJson({ folders: doc.folders || [], sheets: doc.sheets || [], deletedIds: doc.deletedIds || {} });
+}
+
+/* 항목별 최신 updatedAt 병합 + 삭제 tombstone 반영 */
+function mergeSyncDocs(local, remote){
+  var deletions = {};
+  [local.deletedIds || {}, remote.deletedIds || {}].forEach(function(m){
+    Object.keys(m).forEach(function(id){ var t = Number(m[id]) || 0; if (t > (deletions[id] || 0)) deletions[id] = t; });
+  });
+  function mergeItems(lList, rList){
+    var map = {}, order = [];
+    function put(it, from){
+      if (!it || typeof it !== 'object' || !it.id) return;
+      var ts = Number(it.updatedAt) || 0;
+      var cur = map[it.id];
+      if (!cur){ map[it.id] = { it: clone(it), ts: ts }; order.push(it.id); }
+      else if (ts > cur.ts || (ts === cur.ts && from === 'local')){ map[it.id] = { it: clone(it), ts: ts }; }
+    }
+    (rList || []).forEach(function(it){ put(it, 'remote'); });
+    (lList || []).forEach(function(it){ put(it, 'local'); });
+    var alive = {}, out = [];
+    order.forEach(function(id){
+      var e = map[id];
+      if (deletions[id] && deletions[id] >= e.ts) return;   // 삭제 기록이 더 최신 → 삭제 유지
+      alive[id] = e.ts; out.push(e.it);
+    });
+    return { list: out, alive: alive };
+  }
+  var mf = mergeItems(local.folders, remote.folders);
+  var ms = mergeItems(local.sheets, remote.sheets);
+  Object.keys(deletions).forEach(function(id){
+    var ts = Math.max(mf.alive[id] || 0, ms.alive[id] || 0);
+    if (ts && ts > deletions[id]) delete deletions[id];    // 삭제보다 최신으로 되살아난 항목
+  });
+  var fids = {}; mf.list.forEach(function(f){ fids[f.id] = true; });
+  ms.list.forEach(function(s){ if (s.folderId && !fids[s.folderId]) s.folderId = ''; });
+  var merged = { app: 'chord-diagram-studio', v: 2, libUpdatedAt: Math.max(Number(local.libUpdatedAt) || 0, Number(remote.libUpdatedAt) || 0),
+    folders: mf.list, sheets: ms.list, deletedIds: deletions };
+  return {
+    doc: merged,
+    localChanged: syncContentSig(merged) !== syncContentSig(local),
+    remoteChanged: syncContentSig(merged) !== syncContentSig(remote)
+  };
+}
+
+/* 병합 결과를 이 브라우저 상태에 적용 */
+function applySyncDoc(doc){
+  syncApplying = true;
+  try {
+    state.folders = (doc.folders || []).map(function(f){
+      return { id: f.id, name: String(f.name || '').slice(0, 40), createdAt: Number(f.createdAt) || Date.now(), updatedAt: Number(f.updatedAt) || Number(f.createdAt) || Date.now() };
+    });
+    state.sheets = (doc.sheets || []).map(normalizeSheetRecord).filter(Boolean);
+    if (!state.sheets.length) state.sheets.push(makeBlankSheet('', ''));
+    state.deletedIds = {};
+    var del = doc.deletedIds || {};
+    Object.keys(del).forEach(function(k){ var t = Number(del[k]); if (k && isFinite(t) && t > 0) state.deletedIds[k] = Math.round(t); });
+    if (Number(doc.libUpdatedAt) > (Number(state.libUpdatedAt) || 0)) state.libUpdatedAt = Number(doc.libUpdatedAt);
+    if (!state.sheets.some(function(s){ return s.id === state.currentSheetId; })) state.currentSheetId = state.sheets[0].id;
+    sheetToWorking(currentSheet());
+    if (!state.diagrams.some(function(d){ return d.id === state.selectedId; })) state.selectedId = state.diagrams[0].id;
+    if (state.activeFolder !== 'all' && state.activeFolder !== 'fav' && state.activeFolder !== 'none' && !state.folders.some(function(f){ return f.id === state.activeFolder; })) state.activeFolder = 'all';
+    sel = null; workDirty = false;
+    lastLibSig = libSignature();
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+    renderAll(); syncInspector(); updateUndoUI();
+    var sb = $('btnSidebar'); if (sb) sb.setAttribute('aria-expanded', state.sidebarOpen ? 'true' : 'false');
+  } finally { syncApplying = false; }
+}
+
+async function syncPullRow(){
+  var url = syncRestBase() + '/app_docs?id=eq.' + encodeURIComponent(SYNC_ROW_ID) + '&select=id,data,updated_at';
+  var res;
+  try { res = await fetch(url, { method: 'GET', headers: syncHeaders({ 'Accept': 'application/json' }), cache: 'no-store' }); }
+  catch (e){ throw new Error('네트워크 오류'); }
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  var arr = await res.json();
+  if (!Array.isArray(arr) || !arr.length) return null;
+  return arr[0] || null;
+}
+async function syncPushDoc(doc){
+  var url = syncRestBase() + '/app_docs?on_conflict=id';
+  var payload = JSON.stringify({ id: SYNC_ROW_ID, data: doc, updated_at: Date.now() });
+  var res;
+  try {
+    res = await fetch(url, { method: 'POST', headers: syncHeaders({ 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' }), body: payload });
+  } catch (e){ throw new Error('네트워크 오류'); }
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+}
+
+function runSyncJob(fn){
+  var next = syncChain.then(fn, fn);
+  syncChain = next.then(function(){}, function(){});
+  return next;
+}
+function scheduleSyncPush(){
+  if (!syncConfigured() || syncApplying) return;
+  if (sync.timer) clearTimeout(sync.timer);
+  sync.pendingAt = Date.now();
+  sync.timer = setTimeout(function(){
+    sync.timer = null;
+    if (!syncConfigured()) return;
+    runSyncJob(async function(){
+      setSyncState('syncing');
+      try {
+        var doc = buildSyncDoc();
+        doc.libUpdatedAt = Date.now();
+        doc.syncedAt = Date.now();
+        state.libUpdatedAt = doc.libUpdatedAt;
+        await syncPushDoc(doc);
+        sync.lastSyncAt = Date.now();
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+        setSyncState('ok');
+      } catch (err){
+        setSyncState('err', (err && err.message) || 'error');
+      }
+    });
+  }, SYNC_DEBOUNCE_MS);
+}
+
+function syncNow(opts){
+  opts = opts || {};
+  if (!syncConfigured()){
+    if (!opts.silent) openSyncModal();
+    return Promise.resolve({ ok: false, reason: 'unconfigured' });
+  }
+  if (opts.silent && Date.now() - sync.lastAttemptAt < SYNC_AUTO_MIN_MS) return Promise.resolve({ ok: true, skipped: true });
+  sync.lastAttemptAt = Date.now();
+  return runSyncJob(async function(){
+    setSyncState('syncing');
+    try {
+      var row = await syncPullRow();
+      var remoteDoc = row ? normalizeRemoteDoc(row.data) : null;
+      var pushed = false, pulled = false, pushedAt = 0;
+      if (!remoteDoc){
+        // 서버에 아직 없음 → 이 브라우저 보관함을 처음 올린다
+        var d0 = buildSyncDoc();
+        d0.libUpdatedAt = Date.now(); state.libUpdatedAt = d0.libUpdatedAt;
+        d0.syncedAt = Date.now();
+        await syncPushDoc(d0);
+        pushed = true; pushedAt = d0.syncedAt;
+        state.pristine = false;
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+      } else if (state.pristine){
+        // 새 브라우저의 기본 샘플 상태 → 서버 보관함을 그대로 받는다
+        applySyncDoc(remoteDoc);
+        state.pristine = false;
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+        pulled = true;
+      } else {
+        var localDoc = buildSyncDoc();
+        var res = mergeSyncDocs(localDoc, remoteDoc);
+        if (res.localChanged){
+          applySyncDoc(clone(res.doc));
+          pulled = true;
+        }
+        if (res.remoteChanged){
+          var out = clone(res.doc);
+          out.libUpdatedAt = Date.now();
+          out.syncedAt = Date.now();
+          await syncPushDoc(out);
+          state.libUpdatedAt = out.libUpdatedAt;
+          pushedAt = out.syncedAt;
+          pushed = true;
+        }
+        if (pushed || pulled){
+          state.pristine = false;
+          lastLibSig = libSignature();
+          try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+        }
+      }
+      sync.lastSyncAt = Date.now();
+      if (sync.timer && sync.pendingAt && pushedAt && sync.pendingAt <= pushedAt){ clearTimeout(sync.timer); sync.timer = null; }
+      setSyncState('ok');
+      if (!opts.silent){
+        toast(pushed && pulled ? '동기화했어요 — 서버와 합치고 올렸어요' : pushed ? '서버에 올렸어요' : pulled ? '서버에서 최신 보관함을 받았어요' : '이미 서버와 같은 상태예요');
+      }
+      return { ok: true, pushed: pushed, pulled: pulled };
+    } catch (err){
+      setSyncState('err', (err && err.message) || 'error');
+      if (!opts.silent) toast('동기화하지 못했어요 — 로컬에는 저장됨', 'warn');
+      return { ok: false, error: String((err && err.message) || err) };
+    }
+  });
+}
+function autoSync(){
+  if (!syncConfigured()) return;
+  if (Date.now() - sync.lastAttemptAt < SYNC_AUTO_MIN_MS) return;
+  syncNow({ silent: true });
+}
+
+function openSyncModal(){
+  var w = $('syncWrap'); if (!w) return;
+  setVal($('syncUrl'), syncCfg.url || '');
+  setVal($('syncKey'), syncCfg.key || '');
+  var s = $('syncStatus'); if (s){ s.textContent = syncStatusText(); s.setAttribute('data-state', sync.state); }
+  w.classList.add('open'); w.setAttribute('aria-hidden', 'false');
+  setTimeout(function(){ try { (syncCfg.url ? $('syncKey') : $('syncUrl')).focus(); } catch (e) {} }, 30);
+}
+function closeSyncModal(){
+  var w = $('syncWrap'); if (!w) return;
+  w.classList.remove('open'); w.setAttribute('aria-hidden', 'true');
+}
+async function onSyncSaveClick(){
+  var url = normalizeSyncUrl($('syncUrl').value);
+  var key = $('syncKey').value.trim();
+  if (!url || !/^https?:\/\/[^\s\/]+/i.test(url)){ toast('Project URL을 확인해 주세요 (예: 프로젝트ID.supabase.co)', 'warn'); return; }
+  if (!key){ toast('anon public 키를 입력해 주세요', 'warn'); return; }
+  syncCfg.url = url; syncCfg.key = key; saveSyncConfig();
+  setVal($('syncUrl'), url);
+  var r = await syncNow({ silent: false });
+  if (r && r.ok) closeSyncModal();
+}
+function onSyncNowClick(){
+  if (!syncConfigured()){ toast('먼저 Project URL과 anon public 키를 입력하고 「저장 및 동기화」를 눌러 주세요', 'warn'); return; }
+  syncNow({ silent: false });
+}
+function onSyncOffClick(){
+  if (!syncConfigured()){ toast('연결된 동기화가 없어요'); return; }
+  showConfirm({ title: '☁️ 동기화 연결 해제', message: '이 브라우저에서 Supabase 연결을 해제할까요?\n보관함 코드표는 로컬(localStorage)에 그대로 남아요.', ok: '해제', cancel: '취소', danger: true }).then(function(ok){
+    if (!ok) return;
+    syncCfg.url = ''; syncCfg.key = '';
+    saveSyncConfig();
+    setVal($('syncUrl'), ''); setVal($('syncKey'), '');
+    if (sync.timer){ clearTimeout(sync.timer); sync.timer = null; }
+    setSyncState('off');
+    closeSyncModal();
+    toast('동기화 연결을 해제했어요 — 보관함은 로컬에 그대로 있어요');
+  });
+}
+async function copySyncSql(){
+  var sql = $('syncSql') ? $('syncSql').textContent : '';
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function'){
+      await navigator.clipboard.writeText(sql);
+      toast('SQL을 복사했어요 — Supabase SQL Editor에 붙여넣으세요');
+      return;
+    }
+    throw new Error('no writeText');
+  } catch (e){
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = sql; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.select();
+      var okc = document.execCommand('copy');
+      ta.remove();
+      if (okc){ toast('SQL을 복사했어요 — Supabase SQL Editor에 붙여넣으세요'); return; }
+    } catch (e2){}
+    toast('복사가 막혀 있어요 — SQL을 직접 선택해 복사해 주세요', 'warn');
+  }
+}
+function bindSyncEvents(){
+  $('btnSync').addEventListener('click', openSyncModal);
+  $('syncClose').addEventListener('click', closeSyncModal);
+  $('syncWrap').addEventListener('click', function(e){ if (e.target === $('syncWrap')) closeSyncModal(); });
+  $('btnSyncSave').addEventListener('click', onSyncSaveClick);
+  $('btnSyncNow').addEventListener('click', onSyncNowClick);
+  $('btnSyncOff').addEventListener('click', onSyncOffClick);
+  $('btnCopySql').addEventListener('click', copySyncSql);
+  $('syncKey').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); onSyncSaveClick(); } });
+  document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') autoSync(); });
+  window.addEventListener('focus', autoSync);
+  window.addEventListener('online', autoSync);
+}
+function initSync(){
+  loadSyncConfig();
+  setSyncState('off');
+  if (syncConfigured()) setTimeout(function(){ syncNow({ silent: true }); }, 0);
+}
+
+/* ============================================================
    초기화
    ============================================================ */
 function init(){
@@ -2533,12 +3072,15 @@ function init(){
   if (!state) state = defaultState();
   sel = null; workDirty = false;
   buildDict();
+  lastLibSig = libSignature();
   bindEvents();
   renderAll();
   syncInspector();
   updateUndoUI();
   document.body.classList.toggle('sidebar-open', !!state.sidebarOpen);
   $('btnSidebar').setAttribute('aria-expanded', state.sidebarOpen ? 'true' : 'false');
+  bindSyncEvents();
+  initSync();
   window.__ready = true;
 }
 
@@ -2553,7 +3095,13 @@ window.ChordDiagram = {
   dictEntryToDiagram: dictEntryToDiagram,
   PRESETS: PRESETS,
   INSTRUMENTS: INSTRUMENTS,
-  EXPORT_SCALE: EXPORT_SCALE
+  EXPORT_SCALE: EXPORT_SCALE,
+  DEFAULT_FRETS: DEFAULT_FRETS,
+  sync: {
+    rowId: SYNC_ROW_ID,
+    now: function(opts){ return syncNow(opts || {}); },
+    state: function(){ return { configured: syncConfigured(), state: sync.state, lastError: sync.lastError, lastSyncAt: sync.lastSyncAt, url: syncCfg.url }; }
+  }
 };
 
 init();
