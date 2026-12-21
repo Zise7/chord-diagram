@@ -196,6 +196,44 @@ body.sidebar-open .sb-backdrop{opacity:1;pointer-events:auto}
 .dict-note{grid-column:1/-1;font-size:11.5px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:9px;padding:7px 10px;line-height:1.5}
 .dict-foot{flex:none;padding:8px 16px;border-top:1px solid var(--line);font-size:11.5px;color:#7c8798;background:#fff}
 .dict-count{font-size:11.5px;color:#64748b;font-weight:700;margin-left:6px}
+.seg.wrap{flex-wrap:wrap;row-gap:2px}
+.seg.wrap button{padding:4px 7px;font-size:11.5px}
+.dict-head-btns{display:flex;align-items:center;gap:6px;flex:none}
+.dict-head-btns button{padding:5px 8px;font-size:11.5px;font-weight:700}
+.dict-card .dc-badge{font-size:9.5px;font-weight:800;border-radius:999px;padding:1px 5px;margin-left:auto;margin-right:4px;white-space:nowrap}
+.dict-card .dc-badge.added{background:#dcfce7;color:#166534}
+.dict-card .dc-badge.edited{background:#fef3c7;color:#92400e}
+.dict-card .dc-edit-btns{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%;margin-top:4px}
+.dict-card .dc-edit-btns button{flex:none;padding:4px 2px;font-size:10.5px;font-weight:700;white-space:normal;line-height:1.2}
+.dict-card .dc-edit-btns [data-dict-overwrite]{grid-column:1/-1}
+.preset-tools{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 7px}
+.preset-tools .mini-btn.on{background:var(--accent-2);border-color:var(--accent);color:var(--accent)}
+.preset-item{display:inline-flex;flex-direction:column;gap:3px;align-items:stretch;border-radius:9px}
+.preset-item.editing{border:1px dashed #cbd5e1;padding:3px;background:#f8fafc}
+.preset-item.editing .chip{background:#fff}
+.chip .pc-tag{font-style:normal;font-size:9.5px;font-weight:800;color:var(--accent);margin-left:3px}
+.preset-ops{display:flex;gap:3px;flex-wrap:wrap}
+.preset-ops .mini-btn{font-size:10px;padding:2px 4px}
+.dict-edit-box{background:#fff;border-radius:16px;width:min(560px,100%);max-height:min(92vh,760px);display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(2,6,23,.35);overflow:hidden}
+.de-head{flex:none;display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line)}
+.de-head b{font-size:15px}
+.de-body{flex:1;overflow-y:auto;padding:12px 16px;background:#f8fafc}
+.de-row{display:flex;gap:10px}
+.de-row .fld{flex:1}
+.de-row .de-num{flex:none;width:86px}
+.de-hint{font-size:11.5px;color:#64748b;margin:6px 0 8px;line-height:1.5}
+.de-strings{display:flex;flex-direction:column;gap:5px}
+.de-str{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:5px 8px}
+.de-str-lab{width:86px;flex:none;font-size:12px;font-weight:800;color:#475569}
+.de-f{display:flex;align-items:center;gap:5px;flex:1;min-width:0}
+.de-f > span{font-size:10.5px;font-weight:800;color:#94a3b8;flex:none}
+.de-f .txt{padding:4px 6px;font-size:12px;min-width:0}
+.de-barr-head{display:flex;align-items:center;justify-content:space-between;margin:10px 0 5px;font-size:12px}
+.de-barres{display:flex;flex-direction:column;gap:5px}
+.de-barre{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:5px 8px}
+.de-barre select.txt{width:auto;flex:1;min-width:0;padding:4px 2px;font-size:11.5px}
+.de-none{font-size:11.5px;color:#94a3b8;padding:6px 2px}
+.de-foot{flex:none;display:flex;align-items:center;gap:6px;padding:10px 16px;border-top:1px solid var(--line);background:#fff;flex-wrap:wrap}
 
 /* ☁️ Supabase 동기화 */
 .sync-btn{display:inline-flex;align-items:center;gap:6px;font-weight:700}
@@ -252,7 +290,7 @@ body.sidebar-open .sb-backdrop{opacity:1;pointer-events:auto}
     </div>
     <div class="tb-actions">
       <button type="button" id="btnOpenList" title="저장한 코드표 보관함 열기">📚 보관함</button>
-      <button type="button" id="btnDict" title="기타 6현 코드 사전 — A~G × Major·m·maj7·7·m7 × 오픈/E폼·A폼 바레">📖 코드 사전</button>
+      <button type="button" id="btnDict" title="기타 6현 코드 사전 — 17루트(♯·♭ 포함) × M·m·M7·7·m7 × 오픈/E폼·A폼 바레">📖 코드 사전</button>
       <button type="button" class="icon-btn" id="btnUndo" title="되돌리기 (Ctrl+Z)" aria-label="되돌리기" disabled>↶</button>
       <button type="button" class="icon-btn" id="btnRedo" title="다시 실행 (Ctrl+Y)" aria-label="다시 실행" disabled>↷</button>
       <span class="tb-div"></span>
@@ -330,7 +368,7 @@ body.sidebar-open .sb-backdrop{opacity:1;pointer-events:auto}
         <div class="sec-title"><span>선택한 코드</span><span class="count" id="inspCount">1 / 5</span></div>
         <div class="hint" id="noselHint" hidden>선택된 코드표가 없어요 — 카드를 클릭하면 선택되고, <b>예시 코드</b>를 누르면 맨 뒤에 새 카드로 추가돼요. <b>Ctrl+클릭</b> 다중 선택 · <b>Shift+클릭</b> 범위 선택 · <b>Ctrl+A</b> 전체 선택.</div>
         <div class="hint" id="multiHint" hidden></div>
-        <label class="fld"><span>코드 제목</span><input type="text" id="inpTitle" class="txt title-inp" placeholder="예: C, Fmaj7, Bm7" maxlength="40" autocomplete="off" spellcheck="false"></label>
+        <label class="fld"><span>코드 제목</span><input type="text" id="inpTitle" class="txt title-inp" placeholder="예: C, FM7, Bm7" maxlength="40" autocomplete="off" spellcheck="false"></label>
         <div class="field-row">
           <div class="fld"><span>시작 프렛</span><div class="stepper wide" title="시작 프렛 (1~24) — 1보다 크면 너트 대신 ‘Nfr’ 표시"><button type="button" id="sfMinus" aria-label="시작 프렛 내리기">−</button><input type="number" id="startFretVal" class="step-num" min="1" max="24" step="1" value="1" inputmode="numeric" aria-label="시작 프렛 (1~24) 숫자 직접 입력"><button type="button" id="sfPlus" aria-label="시작 프렛 올리기">+</button></div></div>
           <div class="fld"><span>프렛 수</span><div class="stepper wide" title="보여 줄 프렛 칸 수 (3~24)"><button type="button" id="frMinus" aria-label="프렛 수 줄이기">−</button><input type="number" id="fretsVal" class="step-num" min="3" max="24" step="1" value="5" inputmode="numeric" aria-label="프렛 수 (3~24) 숫자 직접 입력"><button type="button" id="frPlus" aria-label="프렛 수 늘리기">+</button></div></div>
@@ -359,6 +397,11 @@ body.sidebar-open .sb-backdrop{opacity:1;pointer-events:auto}
       <div class="sec">
         <div class="sec-title"><span>예시 코드</span><span class="sub" id="presetFor">기타 6현</span></div>
         <div class="hint" id="presetHint">누르면 <b>선택한 코드</b>에 그 운지를 채워요.</div>
+        <div class="preset-tools">
+          <button type="button" id="btnPresetEdit" class="mini-btn" aria-pressed="false" title="예시 코드 이름 변경·덮어쓰기·삭제">✎ 편집</button>
+          <button type="button" id="btnPresetSave" class="mini-btn" title="작업대에서 선택한 코드표를 새 예시 코드로 저장">＋ 현재 코드 저장</button>
+          <button type="button" id="btnPresetReset" class="mini-btn danger-ghost" title="이 악기의 예시 코드를 기본값으로 복구">기본값 복구</button>
+        </div>
         <div class="presets" id="presets"></div>
       </div>
 
@@ -444,16 +487,43 @@ body.sidebar-open .sb-backdrop{opacity:1;pointer-events:auto}
   <div class="dict-panel" role="dialog" aria-modal="true" aria-labelledby="dictTitle">
     <div class="dict-head">
       <b id="dictTitle">📖 코드 사전 <span>기타 6현 · 표준 튜닝 E A D G B E · <span id="dictCount"></span></span></b>
-      <button type="button" id="dictClose" class="icon-btn" aria-label="코드 사전 닫기" title="닫기 (Esc)">×</button>
+      <div class="dict-head-btns">
+        <button type="button" id="btnDictAddCurrent" title="작업대에서 선택한 코드표를 새 사전 항목으로 추가">＋ 현재 코드 사전에 추가</button>
+        <button type="button" id="btnDictReset" title="사전에서 추가·수정·삭제한 내역을 지우고 기본값으로 복구">기본값 복구</button>
+        <button type="button" id="dictClose" class="icon-btn" aria-label="코드 사전 닫기" title="닫기 (Esc)">×</button>
+      </div>
     </div>
     <div class="dict-filters">
-      <div class="df-row"><span class="df-lab">루트</span><div class="seg" id="dictRootSeg" role="group" aria-label="루트"><button type="button" data-root="">전체</button><button type="button" data-root="A">A</button><button type="button" data-root="B">B</button><button type="button" data-root="C">C</button><button type="button" data-root="D">D</button><button type="button" data-root="E">E</button><button type="button" data-root="F">F</button><button type="button" data-root="G">G</button></div></div>
-      <div class="df-row"><span class="df-lab">성질</span><div class="seg" id="dictQualSeg" role="group" aria-label="성질"><button type="button" data-qual="all">전체</button><button type="button" data-qual="">Major</button><button type="button" data-qual="m">m</button><button type="button" data-qual="maj7">maj7</button><button type="button" data-qual="7">7</button><button type="button" data-qual="m7">m7</button></div></div>
+      <div class="df-row"><span class="df-lab">루트</span><div class="seg wrap" id="dictRootSeg" role="group" aria-label="루트"><button type="button" data-root="">전체</button><button type="button" data-root="C">C</button><button type="button" data-root="C♯">C♯</button><button type="button" data-root="D♭">D♭</button><button type="button" data-root="D">D</button><button type="button" data-root="D♯">D♯</button><button type="button" data-root="E♭">E♭</button><button type="button" data-root="E">E</button><button type="button" data-root="F">F</button><button type="button" data-root="F♯">F♯</button><button type="button" data-root="G♭">G♭</button><button type="button" data-root="G">G</button><button type="button" data-root="G♯">G♯</button><button type="button" data-root="A♭">A♭</button><button type="button" data-root="A">A</button><button type="button" data-root="A♯">A♯</button><button type="button" data-root="B♭">B♭</button><button type="button" data-root="B">B</button></div></div>
+      <div class="df-row"><span class="df-lab">성질</span><div class="seg" id="dictQualSeg" role="group" aria-label="성질"><button type="button" data-qual="all">전체</button><button type="button" data-qual="">M</button><button type="button" data-qual="m">m</button><button type="button" data-qual="M7">M7</button><button type="button" data-qual="7">7</button><button type="button" data-qual="m7">m7</button></div></div>
       <div class="df-row"><span class="df-lab">폼</span><div class="seg" id="dictFormSeg" role="group" aria-label="폼"><button type="button" data-form="">전체</button><button type="button" data-form="open">오픈/기본</button><button type="button" data-form="eform">E폼 바레</button><button type="button" data-form="aform">A폼 바레</button></div><span class="dict-count" id="dictCur"></span></div>
-      <div class="df-row"><span class="df-lab">검색</span><input type="search" id="dictSearch" class="txt small" style="flex:1;min-width:180px" placeholder="이름·성질·폼 검색 (예: Am7, Cmaj7, E폼, 마이너세븐)" autocomplete="off" aria-label="코드 사전 검색"></div>
+      <div class="df-row"><span class="df-lab">검색</span><input type="search" id="dictSearch" class="txt small" style="flex:1;min-width:180px" placeholder="이름·성질·폼 검색 (예: Am7, CM7, E폼, 마이너세븐)" autocomplete="off" aria-label="코드 사전 검색"></div>
     </div>
     <div class="dict-body" id="dictBody"></div>
-    <div class="dict-foot">💡 <b>불러오기</b> = 지금 선택한 코드 칸에 이 운지를 채워요 · <b>+ 묶음에 추가</b> = 이 코드표 그리드에 새 코드로 바로 추가해요 · 미리보기를 클릭해도 불러와요</div>
+    <div class="dict-foot">💡 <b>불러오기</b> = 지금 선택한 코드 칸에 이 운지를 채워요 · <b>+ 묶음에 추가</b> = 이 코드표 그리드에 새 코드로 바로 추가해요 · <b>편집</b>으로 이름·운지·바레·손가락을 고치고 <b>현재 폼으로 덮어쓰기</b>로 작업대 선택 코드를 반영해요</div>
+  </div>
+</div>
+
+<div class="confirm-wrap" id="dictEditWrap" aria-hidden="true">
+  <div class="dict-edit-box" role="dialog" aria-modal="true" aria-labelledby="deTitle">
+    <div class="de-head"><b id="deTitle">코드 편집</b><button type="button" id="deClose" class="icon-btn" aria-label="코드 편집 닫기" title="닫기 (Esc)">×</button></div>
+    <div class="de-body">
+      <div class="de-row">
+        <label class="fld"><span>코드명</span><input type="text" id="deName" class="txt" maxlength="40" autocomplete="off" spellcheck="false"></label>
+        <label class="fld de-num"><span>시작 프렛</span><input type="number" id="deStartFret" class="txt" min="1" max="24" step="1" inputmode="numeric"></label>
+        <label class="fld de-num"><span>프렛 수</span><input type="number" id="deFrets" class="txt" min="3" max="24" step="1" inputmode="numeric"></label>
+      </div>
+      <div class="de-hint">줄별 운지: <b>-1</b> = X(뮤트) · <b>0</b> = O(개방) · <b>1 이상</b> = 절대 프렛 번호 (6번 줄 = 저음 E, 1번 줄 = 고음 e)</div>
+      <div class="de-strings" id="deStrings"></div>
+      <div class="de-barr-head"><b>바레</b><button type="button" id="deAddBarre" class="mini-btn">＋ 바레 추가</button></div>
+      <div class="de-barres" id="deBarres"></div>
+    </div>
+    <div class="de-foot">
+      <button type="button" id="deFromWork" title="작업대에서 지금 선택한 코드표의 운지·제목·손가락·바레를 이 폼으로 가져와요">작업대 현재 선택 코드에서 가져오기</button>
+      <span style="flex:1"></span>
+      <button type="button" id="deCancel">취소</button>
+      <button type="button" id="deSave" class="primary">저장</button>
+    </div>
   </div>
 </div>
 
@@ -505,6 +575,7 @@ var DEFAULT_FRETS = 5;
 var MIN_FRETS = 3, MAX_FRETS = 24, MAX_START_FRET = 24;
 var CD_CLIP_TAG = 'chord-diagram-clipboard-v1:';
 var SYNC_CFG_KEY = 'chord-diagram-sync-v1';
+var VIEW_PREF_KEY = 'chord-diagram-view-prefs-v1';   // 이 기기 로컬 보기 설정(orientation · cols)
 var SYNC_ROW_ID = 'chord-diagram:library';
 var SYNC_DEBOUNCE_MS = 1500;
 var SYNC_AUTO_MIN_MS = 2000;
@@ -547,9 +618,9 @@ var PRESETS = {
     pr('Bm', [-1, 2, 4, 4, 3, 2], ['', '1', '3', '4', '2', '1'], [[1, 5, 2, '1']]),
     pr('Bm7', [-1, 2, 4, 2, 3, 2], ['', '1', '3', '1', '2', '1'], [[1, 5, 2, '1']]),
     pr('B7', [-1, 2, 1, 2, 0, 2], ['', '2', '1', '3', '', '4']),
-    pr('Fmaj7', [-1, -1, 3, 2, 1, 0], ['', '', '3', '2', '1', '']),
+    pr('FM7', [-1, -1, 3, 2, 1, 0], ['', '', '3', '2', '1', '']),
     pr('Cadd9', [-1, 3, 2, 0, 3, 3], ['', '2', '1', '', '3', '4']),
-    pr('Cmaj7', [-1, 3, 2, 0, 0, 0], ['', '3', '2', '', '', '']),
+    pr('CM7', [-1, 3, 2, 0, 0, 0], ['', '3', '2', '', '', '']),
     pr('Am7', [-1, 0, 2, 0, 1, 0], ['', '', '2', '', '1', '']),
     pr('Em7', [0, 2, 0, 0, 0, 0], ['', '2', '', '', '', '']),
     pr('Dm7', [-1, -1, 0, 2, 1, 1], ['', '', '', '2', '1', '1'], [[3, 5, 1, '1']]),
@@ -575,7 +646,7 @@ var PRESETS = {
     pr('D7', [2, 2, 2, 3], ['1', '2', '3', '4']),
     pr('E7', [1, 2, 0, 2], ['1', '2', '', '3']),
     pr('Am7', [0, 0, 0, 0], ['', '', '', '']),
-    pr('Fmaj7', [2, 4, 1, 0], ['2', '4', '1', '']),
+    pr('FM7', [2, 4, 1, 0], ['2', '4', '1', '']),
     pr('B♭', [3, 2, 1, 1], ['3', '2', '1', '1']),
     pr('Bm', [4, 2, 2, 2], ['3', '1', '1', '1'], [[1, 3, 2, '1']])
   ],
@@ -609,99 +680,238 @@ var PRESETS = {
 
 /* ============================================================
    코드 사전 (기타 6현 표준 튜닝 E A D G B E 내장 라이브러리)
-   루트 A~G × 성질 Major/m/maj7/7/m7 × 폼 오픈·기본 / E폼 바레 / A폼 바레
+   12음 17루트(C~B + ♯/♭ 5쌍) × 성질 M/m/M7/7/m7 × 폼 오픈·기본 / E폼 바레 / A폼 바레
    ============================================================ */
-var NOTE_PC = { 'C': 0, 'C#': 1, 'D': 2, 'D#': 3, 'E': 4, 'F': 5, 'F#': 6, 'G': 7, 'G#': 8, 'A': 9, 'A#': 10, 'B': 11 };
-var DICT_ROOTS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+var NOTE_PC = { 'C': 0, 'C#': 1, 'C♯': 1, 'D♭': 1, 'D': 2, 'D#': 3, 'D♯': 3, 'E♭': 3, 'E': 4, 'F': 5, 'F#': 6, 'F♯': 6, 'G♭': 6, 'G': 7, 'G#': 8, 'G♯': 8, 'A♭': 8, 'A': 9, 'A#': 10, 'A♯': 10, 'B♭': 10, 'B': 11 };
+var DICT_ROOTS = ['C', 'C♯', 'D♭', 'D', 'D♯', 'E♭', 'E', 'F', 'F♯', 'G♭', 'G', 'G♯', 'A♭', 'A', 'A♯', 'B♭', 'B'];
 var DICT_QUALITIES = [
-  { q: '', label: 'Major', kor: '메이저 major' },
+  { q: '', label: 'M', kor: '메이저 major' },
   { q: 'm', label: 'm', kor: '마이너 minor' },
-  { q: 'maj7', label: 'maj7', kor: '메이저세븐 maj7' },
+  { q: 'M7', label: 'M7', kor: '메이저세븐 M7' },
   { q: '7', label: '7', kor: '도미넌트세븐 세븐 dom7 7' },
   { q: 'm7', label: 'm7', kor: '마이너세븐 m7' }
 ];
-var DICT_FORM_LABELS = { open: '오픈/기본', eform: 'E폼 바레', aform: 'A폼 바레' };
+var DICT_FORM_LABELS = { open: '오픈/기본', eform: 'E폼 바레', aform: 'A폼 바레', custom: '사용자 추가' };
 
 /* 오픈/기본(저프렛) 보이싱 — abs: 절대 프렛(-2 없음, -1 뮤트 X, 0 개방 O), f: 손가락 번호,
    b: [시작줄, 끝줄, 절대프렛, 손가락], sf: 시작 프렛 */
 var OPEN_VOICINGS = {
   'A':     { abs: [-1, 0, 2, 2, 2, 0], f: ['', '', '1', '2', '3', ''] },
   'Am':    { abs: [-1, 0, 2, 2, 1, 0], f: ['', '', '2', '3', '1', ''] },
-  'Amaj7': { abs: [-1, 0, 2, 1, 2, 0], f: ['', '', '2', '1', '3', ''] },
+  'AM7':   { abs: [-1, 0, 2, 1, 2, 0], f: ['', '', '2', '1', '3', ''] },
   'A7':    { abs: [-1, 0, 2, 0, 2, 0], f: ['', '', '2', '', '3', ''] },
   'Am7':   { abs: [-1, 0, 2, 0, 1, 0], f: ['', '', '2', '', '1', ''] },
   'B':     { abs: [-1, 2, 4, 4, 4, 2], f: ['', '1', '2', '3', '4', '1'], b: [[1, 5, 2, '1']], sf: 2 },
   'Bm':    { abs: [-1, 2, 4, 4, 3, 2], f: ['', '1', '3', '4', '2', '1'], b: [[1, 5, 2, '1']], sf: 2 },
-  'Bmaj7': { abs: [-1, 2, 4, 3, 4, 2], f: ['', '1', '3', '2', '4', '1'], b: [[1, 5, 2, '1']], sf: 2 },
+  'BM7':   { abs: [-1, 2, 4, 3, 4, 2], f: ['', '1', '3', '2', '4', '1'], b: [[1, 5, 2, '1']], sf: 2 },
   'B7':    { abs: [-1, 2, 1, 2, 0, 2], f: ['', '2', '1', '3', '', '4'] },
   'Bm7':   { abs: [-1, 2, 0, 2, 0, 2], f: ['', '1', '', '2', '', '3'] },
   'C':     { abs: [-1, 3, 2, 0, 1, 0], f: ['', '3', '2', '', '1', ''] },
   'Cm':    { abs: [-1, 3, 5, 5, 4, 3], f: ['', '1', '3', '4', '2', '1'], b: [[1, 5, 3, '1']], sf: 3 },
-  'Cmaj7': { abs: [-1, 3, 2, 0, 0, 0], f: ['', '3', '2', '', '', ''] },
+  'CM7':   { abs: [-1, 3, 2, 0, 0, 0], f: ['', '3', '2', '', '', ''] },
   'C7':    { abs: [-1, 3, 5, 3, 5, 3], f: ['', '1', '3', '1', '4', '1'], b: [[1, 5, 3, '1']], sf: 3 },
   'Cm7':   { abs: [-1, 3, 5, 3, 4, 3], f: ['', '1', '3', '1', '2', '1'], b: [[1, 5, 3, '1']], sf: 3 },
   'D':     { abs: [-1, -1, 0, 2, 3, 2], f: ['', '', '', '1', '3', '2'] },
   'Dm':    { abs: [-1, -1, 0, 2, 3, 1], f: ['', '', '', '2', '3', '1'] },
-  'Dmaj7': { abs: [-1, -1, 0, 2, 2, 2], f: ['', '', '', '1', '1', '1'], b: [[3, 5, 2, '1']] },
+  'DM7':   { abs: [-1, -1, 0, 2, 2, 2], f: ['', '', '', '1', '1', '1'], b: [[3, 5, 2, '1']] },
   'D7':    { abs: [-1, -1, 0, 2, 1, 2], f: ['', '', '', '2', '1', '3'] },
   'Dm7':   { abs: [-1, -1, 0, 2, 1, 1], f: ['', '', '', '2', '1', '1'], b: [[4, 5, 1, '1']] },
   'E':     { abs: [0, 2, 2, 1, 0, 0], f: ['', '2', '3', '1', '', ''] },
   'Em':    { abs: [0, 2, 2, 0, 0, 0], f: ['', '2', '3', '', '', ''] },
-  'Emaj7': { abs: [0, 2, 1, 1, 0, 0], f: ['', '2', '1', '1', '', ''], b: [[2, 3, 1, '1']] },
+  'EM7':   { abs: [0, 2, 1, 1, 0, 0], f: ['', '2', '1', '1', '', ''], b: [[2, 3, 1, '1']] },
   'E7':    { abs: [0, 2, 0, 1, 0, 0], f: ['', '2', '', '1', '', ''] },
   'Em7':   { abs: [0, 2, 0, 0, 0, 0], f: ['', '2', '', '', '', ''] },
   'F':     { abs: [1, 3, 3, 2, 1, 1], f: ['1', '3', '4', '2', '1', '1'], b: [[0, 5, 1, '1']] },
   'Fm':    { abs: [1, 3, 3, 1, 1, 1], f: ['1', '3', '4', '1', '1', '1'], b: [[0, 5, 1, '1']] },
-  'Fmaj7': { abs: [-1, -1, 3, 2, 1, 0], f: ['', '', '3', '2', '1', ''] },
+  'FM7':   { abs: [-1, -1, 3, 2, 1, 0], f: ['', '', '3', '2', '1', ''] },
   'F7':    { abs: [1, 3, 1, 2, 1, 1], f: ['1', '3', '1', '2', '1', '1'], b: [[0, 5, 1, '1']] },
   'Fm7':   { abs: [1, 3, 1, 1, 1, 1], f: ['1', '3', '1', '1', '1', '1'], b: [[0, 5, 1, '1']] },
   'G':     { abs: [3, 2, 0, 0, 0, 3], f: ['2', '1', '', '', '', '3'] },
   'Gm':    { abs: [3, 5, 5, 3, 3, 3], f: ['1', '3', '4', '1', '1', '1'], b: [[0, 5, 3, '1']], sf: 3 },
-  'Gmaj7': { abs: [3, 2, 0, 0, 0, 2], f: ['2', '1', '', '', '', '3'] },
+  'GM7':   { abs: [3, 2, 0, 0, 0, 2], f: ['2', '1', '', '', '', '3'] },
   'G7':    { abs: [3, 2, 0, 0, 0, 1], f: ['3', '2', '', '', '', '1'] },
-  'Gm7':   { abs: [3, 5, 3, 3, 3, 3], f: ['1', '3', '1', '1', '1', '1'], b: [[0, 5, 3, '1']], sf: 3 }
+  'Gm7':   { abs: [3, 5, 3, 3, 3, 3], f: ['1', '3', '1', '1', '1', '1'], b: [[0, 5, 3, '1']], sf: 3 },
+  /* 임시표 5쌍(C♯/D♭ · D♯/E♭ · F♯/G♭ · G♯/A♭ · A♯/B♭) — 실제 연주 가능한 오픈·저프렛 기본 운지 */
+  'C♯':   { abs: [-1, 4, 3, 1, 2, 1], f: ['', '4', '3', '1', '2', '1'], b: [[3, 5, 1, '1']] },
+  'C♯m':  { abs: [-1, 4, 2, 1, 2, 0], f: ['', '4', '2', '1', '3', ''] },
+  'C♯M7': { abs: [-1, 4, 3, 1, 1, 1], f: ['', '4', '3', '1', '1', '1'], b: [[3, 5, 1, '1']] },
+  'C♯7':  { abs: [-1, 4, 6, 4, 6, 4], f: ['', '1', '3', '1', '4', '1'], b: [[1, 5, 4, '1']], sf: 4 },
+  'C♯m7': { abs: [-1, 4, 6, 4, 5, 4], f: ['', '1', '3', '1', '2', '1'], b: [[1, 5, 4, '1']], sf: 4 },
+  'D♭':   { abs: [-1, 4, 3, 1, 2, 1], f: ['', '4', '3', '1', '2', '1'], b: [[3, 5, 1, '1']] },
+  'D♭m':  { abs: [-1, 4, 2, 1, 2, 0], f: ['', '4', '2', '1', '3', ''] },
+  'D♭M7': { abs: [-1, 4, 3, 1, 1, 1], f: ['', '4', '3', '1', '1', '1'], b: [[3, 5, 1, '1']] },
+  'D♭7':  { abs: [-1, 4, 6, 4, 6, 4], f: ['', '1', '3', '1', '4', '1'], b: [[1, 5, 4, '1']], sf: 4 },
+  'D♭m7': { abs: [-1, 4, 6, 4, 5, 4], f: ['', '1', '3', '1', '2', '1'], b: [[1, 5, 4, '1']], sf: 4 },
+  'D♯':   { abs: [-1, 6, 5, 3, 4, 3], f: ['', '4', '3', '1', '2', '1'], b: [[3, 5, 3, '1']], sf: 3 },
+  'D♯m':  { abs: [-1, -1, 1, 3, 4, 2], f: ['', '', '1', '3', '4', '2'] },
+  'D♯M7': { abs: [-1, -1, 1, 3, 3, 3], f: ['', '', '1', '3', '3', '3'], b: [[3, 5, 3, '3']] },
+  'D♯7':  { abs: [-1, -1, 1, 3, 2, 3], f: ['', '', '1', '3', '2', '4'] },
+  'D♯m7': { abs: [-1, -1, 1, 3, 2, 2], f: ['', '', '1', '3', '2', '2'], b: [[4, 5, 2, '2']] },
+  'E♭':   { abs: [-1, 6, 5, 3, 4, 3], f: ['', '4', '3', '1', '2', '1'], b: [[3, 5, 3, '1']], sf: 3 },
+  'E♭m':  { abs: [-1, -1, 1, 3, 4, 2], f: ['', '', '1', '3', '4', '2'] },
+  'E♭M7': { abs: [-1, -1, 1, 3, 3, 3], f: ['', '', '1', '3', '3', '3'], b: [[3, 5, 3, '3']] },
+  'E♭7':  { abs: [-1, -1, 1, 3, 2, 3], f: ['', '', '1', '3', '2', '4'] },
+  'E♭m7': { abs: [-1, -1, 1, 3, 2, 2], f: ['', '', '1', '3', '2', '2'], b: [[4, 5, 2, '2']] },
+  'F♯':   { abs: [2, 4, 4, 3, 2, 2], f: ['1', '3', '4', '2', '1', '1'], b: [[0, 5, 2, '1']], sf: 2 },
+  'F♯m':  { abs: [2, 4, 4, 2, 2, 2], f: ['1', '3', '4', '1', '1', '1'], b: [[0, 5, 2, '1']], sf: 2 },
+  'F♯M7': { abs: [2, 4, 3, 3, 2, 2], f: ['1', '3', '2', '2', '1', '1'], b: [[0, 5, 2, '1'], [2, 3, 3, '2']], sf: 2 },
+  'F♯7':  { abs: [2, 4, 2, 3, 2, 2], f: ['1', '3', '1', '2', '1', '1'], b: [[0, 5, 2, '1']], sf: 2 },
+  'F♯m7': { abs: [2, 4, 2, 2, 2, 0], f: ['1', '3', '1', '1', '1', ''], b: [[0, 4, 2, '1']], sf: 2 },
+  'G♭':   { abs: [2, 4, 4, 3, 2, 2], f: ['1', '3', '4', '2', '1', '1'], b: [[0, 5, 2, '1']], sf: 2 },
+  'G♭m':  { abs: [2, 4, 4, 2, 2, 2], f: ['1', '3', '4', '1', '1', '1'], b: [[0, 5, 2, '1']], sf: 2 },
+  'G♭M7': { abs: [2, 4, 3, 3, 2, 2], f: ['1', '3', '2', '2', '1', '1'], b: [[0, 5, 2, '1'], [2, 3, 3, '2']], sf: 2 },
+  'G♭7':  { abs: [2, 4, 2, 3, 2, 2], f: ['1', '3', '1', '2', '1', '1'], b: [[0, 5, 2, '1']], sf: 2 },
+  'G♭m7': { abs: [2, 4, 2, 2, 2, 0], f: ['1', '3', '1', '1', '1', ''], b: [[0, 4, 2, '1']], sf: 2 },
+  'G♯':   { abs: [4, 6, 6, 5, 4, 4], f: ['1', '3', '4', '2', '1', '1'], b: [[0, 5, 4, '1']], sf: 4 },
+  'G♯m':  { abs: [4, 6, 6, 4, 4, 4], f: ['1', '3', '4', '1', '1', '1'], b: [[0, 5, 4, '1']], sf: 4 },
+  'G♯M7': { abs: [4, 6, 5, 5, 4, 4], f: ['1', '3', '2', '2', '1', '1'], b: [[0, 5, 4, '1'], [2, 3, 5, '2']], sf: 4 },
+  'G♯7':  { abs: [4, 6, 4, 5, 4, 4], f: ['1', '3', '1', '2', '1', '1'], b: [[0, 5, 4, '1']], sf: 4 },
+  'G♯m7': { abs: [4, 6, 4, 4, 4, 4], f: ['1', '3', '1', '1', '1', '1'], b: [[0, 5, 4, '1']], sf: 4 },
+  'A♭':   { abs: [4, 6, 6, 5, 4, 4], f: ['1', '3', '4', '2', '1', '1'], b: [[0, 5, 4, '1']], sf: 4 },
+  'A♭m':  { abs: [4, 6, 6, 4, 4, 4], f: ['1', '3', '4', '1', '1', '1'], b: [[0, 5, 4, '1']], sf: 4 },
+  'A♭M7': { abs: [4, 6, 5, 5, 4, 4], f: ['1', '3', '2', '2', '1', '1'], b: [[0, 5, 4, '1'], [2, 3, 5, '2']], sf: 4 },
+  'A♭7':  { abs: [4, 6, 4, 5, 4, 4], f: ['1', '3', '1', '2', '1', '1'], b: [[0, 5, 4, '1']], sf: 4 },
+  'A♭m7': { abs: [4, 6, 4, 4, 4, 4], f: ['1', '3', '1', '1', '1', '1'], b: [[0, 5, 4, '1']], sf: 4 },
+  'A♯':   { abs: [-1, 1, 3, 3, 3, 1], f: ['', '1', '2', '3', '4', '1'], b: [[1, 5, 1, '1']] },
+  'A♯m':  { abs: [-1, 1, 3, 3, 2, 1], f: ['', '1', '3', '4', '2', '1'], b: [[1, 5, 1, '1']] },
+  'A♯M7': { abs: [-1, 1, 3, 2, 3, 1], f: ['', '1', '3', '2', '4', '1'], b: [[1, 5, 1, '1']] },
+  'A♯7':  { abs: [-1, 1, 3, 1, 3, 1], f: ['', '1', '3', '1', '4', '1'], b: [[1, 5, 1, '1']] },
+  'A♯m7': { abs: [-1, 1, 3, 1, 2, 1], f: ['', '1', '3', '1', '2', '1'], b: [[1, 5, 1, '1']] },
+  'B♭':   { abs: [-1, 1, 3, 3, 3, 1], f: ['', '1', '2', '3', '4', '1'], b: [[1, 5, 1, '1']] },
+  'B♭m':  { abs: [-1, 1, 3, 3, 2, 1], f: ['', '1', '3', '4', '2', '1'], b: [[1, 5, 1, '1']] },
+  'B♭M7': { abs: [-1, 1, 3, 2, 3, 1], f: ['', '1', '3', '2', '4', '1'], b: [[1, 5, 1, '1']] },
+  'B♭7':  { abs: [-1, 1, 3, 1, 3, 1], f: ['', '1', '3', '1', '4', '1'], b: [[1, 5, 1, '1']] },
+  'B♭m7': { abs: [-1, 1, 3, 1, 2, 1], f: ['', '1', '3', '1', '2', '1'], b: [[1, 5, 1, '1']] }
 };
-/* E폼 바레(6번 줄 루트): E(0 2 2 1 0 0 / 0 2 2 0 0 0 / 0 2 1 1 0 0 / 0 2 0 1 0 0 / 0 2 0 0 0 0)을 루트 프렛으로 평행이동 */
+/* E폼 바레(6번 줄 루트): E(M 0 2 2 1 0 0 / m 0 2 2 0 0 0 / M7 0 2 1 1 0 0 / 7 0 2 0 1 0 0 / m7 0 2 0 0 0 0)을 루트 프렛으로 평행이동 */
 var DICT_EFORM = {
   '':     { off: [0, 2, 2, 1, 0, 0], f: ['1', '3', '4', '2', '1', '1'], b: [[0, 5, 0, '1']] },
   'm':    { off: [0, 2, 2, 0, 0, 0], f: ['1', '3', '4', '1', '1', '1'], b: [[0, 5, 0, '1']] },
-  'maj7': { off: [0, 2, 1, 1, 0, 0], f: ['1', '3', '2', '2', '1', '1'], b: [[0, 5, 0, '1'], [2, 3, 1, '2']] },
+  'M7':   { off: [0, 2, 1, 1, 0, 0], f: ['1', '3', '2', '2', '1', '1'], b: [[0, 5, 0, '1'], [2, 3, 1, '2']] },
   '7':    { off: [0, 2, 0, 1, 0, 0], f: ['1', '3', '1', '2', '1', '1'], b: [[0, 5, 0, '1']] },
   'm7':   { off: [0, 2, 0, 0, 0, 0], f: ['1', '3', '1', '1', '1', '1'], b: [[0, 5, 0, '1']] }
 };
-/* A폼 바레(5번 줄 루트): A(x 0 2 2 2 0 / x 0 2 2 1 0 / x 0 2 1 2 0 / x 0 2 0 2 0 / x 0 2 0 1 0)을 루트 프렛으로 평행이동 */
+/* A폼 바레(5번 줄 루트): A(M x 0 2 2 2 0 / m x 0 2 2 1 0 / M7 x 0 2 1 2 0 / 7 x 0 2 0 2 0 / m7 x 0 2 0 1 0)을 루트 프렛으로 평행이동 */
 var DICT_AFORM = {
   '':     { off: [-1, 0, 2, 2, 2, 0], f: ['', '1', '2', '3', '4', '1'], b: [[1, 5, 0, '1']] },
   'm':    { off: [-1, 0, 2, 2, 1, 0], f: ['', '1', '3', '4', '2', '1'], b: [[1, 5, 0, '1']] },
-  'maj7': { off: [-1, 0, 2, 1, 2, 0], f: ['', '1', '3', '2', '4', '1'], b: [[1, 5, 0, '1']] },
+  'M7':   { off: [-1, 0, 2, 1, 2, 0], f: ['', '1', '3', '2', '4', '1'], b: [[1, 5, 0, '1']] },
   '7':    { off: [-1, 0, 2, 0, 2, 0], f: ['', '1', '3', '1', '4', '1'], b: [[1, 5, 0, '1']] },
   'm7':   { off: [-1, 0, 2, 0, 1, 0], f: ['', '1', '3', '1', '2', '1'], b: [[1, 5, 0, '1']] }
 };
 var DICT_ENTRIES = [];
 var dictFilter = { root: 'A', qual: 'all', form: '', q: '' };
 
+/* 사용자 오버라이드(추가/수정/삭제 맵) — 내장 데이터는 복제하지 않고 가볍게 localStorage + Supabase 동기화 */
+function defaultDictCustom(){
+  return { updatedAt: 0, deleted: {}, edited: {}, added: [], presets: {} };
+}
+function normalizePresetOverride(o){
+  var out = { deleted: {}, edited: {}, added: [] };
+  if (!o || typeof o !== 'object') return out;
+  if (o.deleted && typeof o.deleted === 'object' && !Array.isArray(o.deleted)) Object.keys(o.deleted).forEach(function(k){ if (o.deleted[k]) out.deleted[k] = true; });
+  if (o.edited && typeof o.edited === 'object' && !Array.isArray(o.edited)) Object.keys(o.edited).forEach(function(k){
+    var e = o.edited[k];
+    if (e && typeof e === 'object' && Array.isArray(e.abs) && e.abs.length >= 4) out.edited[k] = { title: String(e.title || k).slice(0, 40), abs: e.abs.slice(), fingers: Array.isArray(e.fingers) ? e.fingers.slice() : [], barres: Array.isArray(e.barres) ? e.barres.map(function(b){ return b.slice(); }) : [] };
+  });
+  if (Array.isArray(o.added)) o.added.forEach(function(a){
+    if (a && typeof a === 'object' && Array.isArray(a.abs) && a.abs.length >= 4 && typeof a.title === 'string' && a.title.trim()){
+      out.added.push({ key: String(a.key || a.title), title: a.title.trim().slice(0, 40), abs: a.abs.slice(), fingers: Array.isArray(a.fingers) ? a.fingers.slice() : [], barres: Array.isArray(a.barres) ? a.barres.map(function(b){ return b.slice(); }) : [] });
+    }
+  });
+  return out;
+}
+function guessDictRoot(title){
+  var t = String(title || ''), best = '';
+  DICT_ROOTS.forEach(function(r){ if (t.indexOf(r) === 0 && r.length > best.length) best = r; });
+  return best;
+}
+function guessDictQual(title){
+  var t = String(title || '').replace(/^[A-G][♯♭#b]?/, '');
+  var qs = ['m7', 'M7', '7', 'm', ''];
+  for (var i = 0; i < qs.length; i++) if (t === qs[i]) return qs[i];
+  return 'custom';
+}
+function normalizeDictAdded(a){
+  var title = String(a.title || '내 코드').trim().slice(0, 40) || '내 코드';
+  var root = (typeof a.root === 'string' && a.root) ? a.root : (guessDictRoot(title) || '');
+  var q = (typeof a.q === 'string') ? a.q : (guessDictQual(title) || '');
+  var form = (typeof a.form === 'string' && a.form) ? a.form : 'custom';
+  var ql = DICT_QUALITIES.filter(function(x){ return x.q === q; })[0];
+  return { id: String(a.id), root: root, q: q, qualLabel: ql ? ql.label : (q === 'custom' ? '사용자' : (q || 'M')), kor: ql ? ql.kor : (a.kor || '사용자 추가 코드'),
+    form: form, formLabel: DICT_FORM_LABELS[form] || '사용자 추가', title: title,
+    abs: a.abs.map(function(v){ v = Math.round(Number(v)); return v === -1 ? -1 : (v > 0 ? Math.min(v, 24) : 0); }),
+    fingers: Array.isArray(a.fingers) ? a.fingers.slice(0, 6).map(function(x){ return String(x || '').slice(0, 3); }) : ['', '', '', '', '', ''],
+    barres: Array.isArray(a.barres) ? a.barres.filter(function(b){ return Array.isArray(b) && b.length >= 3; }).map(function(b){ return [clamp(Math.round(Number(b[0])), 0, 5), clamp(Math.round(Number(b[1])), 0, 5), clamp(Math.round(Number(b[2])), 1, 24), String(b[3] == null ? '' : b[3])]; }) : [],
+    startFret: clamp(Number(a.startFret) || 1, 1, MAX_START_FRET), frets: clamp(Number(a.frets) || DEFAULT_FRETS, MIN_FRETS, MAX_FRETS), custom: 'added' };
+}
+function normalizeDictCustom(raw){
+  var out = defaultDictCustom();
+  if (!raw || typeof raw !== 'object') return out;
+  out.updatedAt = Number(raw.updatedAt) || 0;
+  if (raw.deleted && typeof raw.deleted === 'object' && !Array.isArray(raw.deleted)) Object.keys(raw.deleted).forEach(function(k){ if (raw.deleted[k]) out.deleted[k] = true; });
+  if (raw.edited && typeof raw.edited === 'object' && !Array.isArray(raw.edited)) Object.keys(raw.edited).forEach(function(k){
+    var e = raw.edited[k];
+    if (e && typeof e === 'object' && Array.isArray(e.abs) && e.abs.length === 6) out.edited[k] = {
+      title: (typeof e.title === 'string' && e.title.trim()) ? e.title.trim().slice(0, 40) : k,
+      abs: e.abs.map(function(v){ v = Math.round(Number(v)); return v === -1 ? -1 : (v > 0 ? Math.min(v, 24) : 0); }),
+      fingers: Array.isArray(e.fingers) ? e.fingers.slice(0, 6).map(function(x){ return String(x || '').slice(0, 3); }) : ['', '', '', '', '', ''],
+      barres: Array.isArray(e.barres) ? e.barres.filter(function(b){ return Array.isArray(b) && b.length >= 3; }).map(function(b){ return [clamp(Math.round(Number(b[0])), 0, 5), clamp(Math.round(Number(b[1])), 0, 5), clamp(Math.round(Number(b[2])), 1, 24), String(b[3] == null ? '' : b[3])]; }) : [],
+      startFret: clamp(Number(e.startFret) || 1, 1, MAX_START_FRET), frets: clamp(Number(e.frets) || DEFAULT_FRETS, MIN_FRETS, MAX_FRETS)
+    };
+  });
+  if (Array.isArray(raw.added)) raw.added.forEach(function(a){
+    if (a && typeof a === 'object' && typeof a.id === 'string' && a.id && Array.isArray(a.abs) && a.abs.length === 6) out.added.push(normalizeDictAdded(a));
+  });
+  if (raw.presets && typeof raw.presets === 'object' && !Array.isArray(raw.presets)) Object.keys(raw.presets).forEach(function(k){ out.presets[k] = normalizePresetOverride(raw.presets[k]); });
+  return out;
+}
+function dictCustomView(){
+  if (!state || !state.dictCustom) return defaultDictCustom();
+  return state.dictCustom;
+}
+function touchDictCustom(){
+  if (!state) return;
+  if (!state.dictCustom) state.dictCustom = defaultDictCustom();
+  state.dictCustom.updatedAt = Date.now();
+  saveNow();
+  if (typeof scheduleSyncPush === 'function' && !syncApplying) scheduleSyncPush();
+}
+
 function buildDict(){
   DICT_ENTRIES = [];
+  var cust = dictCustomView();
+  function addEntry(e){
+    if (cust.deleted[e.id]) return;
+    var ov = cust.edited[e.id];
+    if (ov){
+      if (ov.title && ov.title.trim()) e.title = ov.title.trim();
+      e.abs = ov.abs.slice(); e.fingers = ov.fingers.slice(); e.barres = ov.barres.map(function(b){ return b.slice(); });
+      e.startFret = ov.startFret; e.frets = ov.frets; e.custom = 'edited';
+    }
+    DICT_ENTRIES.push(e);
+  }
   DICT_ROOTS.forEach(function(root){
     DICT_QUALITIES.forEach(function(ql){
       var key = root + ql.q;
       var ov = OPEN_VOICINGS[key];
       if (ov){
-        DICT_ENTRIES.push({ id: key + '|open', root: root, q: ql.q, qualLabel: ql.label, kor: ql.kor, form: 'open', formLabel: DICT_FORM_LABELS.open, title: key,
+        addEntry({ id: key + '|open', root: root, q: ql.q, qualLabel: ql.label, kor: ql.kor, form: 'open', formLabel: DICT_FORM_LABELS.open, title: key,
           abs: ov.abs.slice(), fingers: ov.f.slice(), barres: (ov.b || []).map(function(b){ return b.slice(); }), startFret: ov.sf || 1, frets: DEFAULT_FRETS });
       }
       var rf = (NOTE_PC[root] - 4 + 12) % 12; if (rf === 0) rf = 12; // 6번 줄(E) 루트 프렛 — E는 12fr
       var ef = DICT_EFORM[ql.q];
-      DICT_ENTRIES.push({ id: key + '|eform', root: root, q: ql.q, qualLabel: ql.label, kor: ql.kor, form: 'eform', formLabel: DICT_FORM_LABELS.eform, title: key,
+      addEntry({ id: key + '|eform', root: root, q: ql.q, qualLabel: ql.label, kor: ql.kor, form: 'eform', formLabel: DICT_FORM_LABELS.eform, title: key,
         abs: ef.off.map(function(o){ return o < 0 ? o : rf + o; }), fingers: ef.f.slice(),
         barres: ef.b.map(function(b){ return [b[0], b[1], rf + b[2], b[3]]; }), startFret: rf, frets: DEFAULT_FRETS });
       var af0 = (NOTE_PC[root] - 9 + 12) % 12; if (af0 === 0) af0 = 12; // 5번 줄(A) 루트 프렛 — A는 12fr
       var af = DICT_AFORM[ql.q];
-      DICT_ENTRIES.push({ id: key + '|aform', root: root, q: ql.q, qualLabel: ql.label, kor: ql.kor, form: 'aform', formLabel: DICT_FORM_LABELS.aform, title: key,
+      addEntry({ id: key + '|aform', root: root, q: ql.q, qualLabel: ql.label, kor: ql.kor, form: 'aform', formLabel: DICT_FORM_LABELS.aform, title: key,
         abs: af.off.map(function(o){ return o < 0 ? o : af0 + o; }), fingers: af.f.slice(),
         barres: af.b.map(function(b){ return [b[0], b[1], af0 + b[2], b[3]]; }), startFret: af0, frets: DEFAULT_FRETS });
     });
   });
+  (cust.added || []).forEach(function(a){ DICT_ENTRIES.push(normalizeDictAdded(a)); });
 }
 function dictFind(id){
   for (var i = 0; i < DICT_ENTRIES.length; i++) if (DICT_ENTRIES[i].id === id) return DICT_ENTRIES[i];
@@ -738,12 +948,18 @@ function renderDict(){
   $$('#dictQualSeg button').forEach(function(b){ b.classList.toggle('active', b.dataset.qual === f.qual); });
   $$('#dictFormSeg button').forEach(function(b){ b.classList.toggle('active', b.dataset.form === f.form); });
   setVal($('dictSearch'), f.q);
-  var q = (f.q || '').trim().toLowerCase();
+  var qraw = (f.q || '').trim();
+  var q = qraw.toLowerCase();
   var list = DICT_ENTRIES.filter(function(e){
     if (f.root && e.root !== f.root) return false;
     if (f.qual !== 'all' && e.q !== f.qual) return false;
     if (f.form && e.form !== f.form) return false;
-    if (q && dictHaystack(e).indexOf(q) < 0) return false;
+    if (q){
+      var other = [e.root, e.qualLabel, e.kor, e.formLabel, (e.form === 'open' ? '오픈 기본 open' : '')].join(' ').toLowerCase();
+      // M7(메이저세븐)와 m7(마이너세븐)은 대소문자로 구분 — 코드명은 대소문자를 지켜 매칭하고, 나머지 필드는 소문자로 매칭
+      var titleHit = (e.title.indexOf(qraw) >= 0) || (qraw === qraw.toLowerCase() && e.title.toLowerCase().indexOf(q) >= 0);
+      if (!titleHit && other.indexOf(q) < 0) return false;
+    }
     return true;
   });
   setText('dictCount', '총 ' + DICT_ENTRIES.length + '개 운지');
@@ -756,10 +972,14 @@ function renderDict(){
   var html = note;
   list.forEach(function(e){
     var dg = dictEntryToDiagram(e, 'dict-' + e.id);
-    html += '<div class="dict-card" data-dict="' + esc(e.id) + '" data-form="' + e.form + '" data-root="' + e.root + '" data-qual="' + esc(e.q) + '">'
+    var badge = e.custom === 'added' ? '<span class="dc-badge added" title="내가 추가한 코드">내 추가</span>' : (e.custom === 'edited' ? '<span class="dc-badge edited" title="내가 수정한 코드">수정됨</span>' : '');
+    html += '<div class="dict-card" data-dict="' + esc(e.id) + '" data-form="' + e.form + '" data-root="' + esc(e.root) + '" data-qual="' + esc(e.q) + '">'
       + '<div class="dc-svg" data-dict-load="' + esc(e.id) + '" title="눌러서 선택한 코드에 불러오기">' + diagramSVG(dg, st, false) + '</div>'
-      + '<div class="dc-meta"><span class="dc-name">' + esc(e.title) + '</span><span class="dc-form">' + esc(e.formLabel) + '</span></div>'
+      + '<div class="dc-meta"><span class="dc-name">' + esc(e.title) + '</span>' + badge + '<span class="dc-form">' + esc(e.formLabel) + '</span></div>'
       + '<div class="dc-btns"><button type="button" class="primary" data-dict-load="' + esc(e.id) + '">불러오기</button><button type="button" data-dict-add="' + esc(e.id) + '" title="이 코드표 그리드에 새 코드로 추가">+ 묶음에 추가</button></div>'
+      + '<div class="dc-edit-btns"><button type="button" data-dict-edit="' + esc(e.id) + '" title="이 코드의 이름·운지·바레·손가락을 편집">편집</button>'
+      + '<button type="button" class="danger-ghost" data-dict-del="' + esc(e.id) + '" title="이 코드를 사전에서 삭제">삭제</button>'
+      + '<button type="button" data-dict-overwrite="' + esc(e.id) + '" title="작업대에서 선택한 코드표 내용으로 이 코드를 덮어쓰기">현재 폼으로 덮어쓰기</button></div>'
       + '</div>';
   });
   body.innerHTML = html || '<div class="dict-empty">조건에 맞는 코드가 없어요 — 필터를 바꿔 보세요</div>';
@@ -819,6 +1039,183 @@ function applyDictLoad(entryId, mode){
 }
 
 /* ============================================================
+   코드 사전 편집 · 추가 · 삭제 · 기본값 복구 (오버라이드 맵 → localStorage + 동기화)
+   ============================================================ */
+function diagramToDictParts(d){
+  var abs = [], fingers = [], barres = [];
+  for (var i = 0; i < 6; i++){
+    var p = (i < d.pos.length) ? d.pos[i] : 0;
+    abs.push(p >= 1 ? clamp(d.startFret + p - 1, 1, 24) : (p === POS_MUTE ? -1 : 0));
+    fingers.push(String((d.fingers && d.fingers[i]) || '').slice(0, 3));
+  }
+  (d.barres || []).forEach(function(b){ if (b.from < 6) barres.push([b.from, Math.min(b.to, 5), clamp(d.startFret + b.row - 1, 1, 24), String(b.finger || '')]); });
+  var maxAbs = 1; abs.forEach(function(a){ if (a > maxAbs) maxAbs = a; });
+  var startFret = clamp(Math.round(Number(d.startFret)) || 1, 1, MAX_START_FRET);
+  var frets = clamp(Math.max(DEFAULT_FRETS, maxAbs - startFret + 1), MIN_FRETS, MAX_FRETS);
+  return { abs: abs, fingers: fingers, barres: barres, startFret: startFret, frets: frets };
+}
+var dictEditState = null;
+function openDictEdit(id){
+  if (id === '__new__'){
+    var d = selectedDiag();
+    if (!d){ toast('먼저 작업대에서 코드를 선택해 주세요', 'warn'); return; }
+    if (state.strings !== 6){ toast('코드 사전은 기타 6현 기준이에요 — 기타 6현 코드표에서 가져와 주세요', 'warn'); return; }
+    var parts = diagramToDictParts(d);
+    dictEditState = { id: uid('dict-c'), isNew: true, title: (d.title && d.title.trim()) ? d.title.trim() : '내 코드', abs: parts.abs, fingers: parts.fingers, barres: parts.barres, startFret: parts.startFret, frets: parts.frets };
+  } else {
+    var e = dictFind(id); if (!e) return;
+    dictEditState = { id: e.id, isNew: false, title: e.title, abs: e.abs.slice(), fingers: e.fingers.slice(), barres: (e.barres || []).map(function(b){ return b.slice(); }), startFret: e.startFret || 1, frets: e.frets || DEFAULT_FRETS };
+  }
+  renderDictEditForm();
+  var w = $('dictEditWrap'); w.classList.add('open'); w.setAttribute('aria-hidden', 'false');
+  setTimeout(function(){ try { $('deName').focus(); } catch (er) {} }, 30);
+}
+function closeDictEdit(){
+  var w = $('dictEditWrap'); if (!w) return;
+  w.classList.remove('open'); w.setAttribute('aria-hidden', 'true'); dictEditState = null;
+}
+function renderDictEditForm(){
+  var s = dictEditState; if (!s) return;
+  setText('deTitle', s.isNew ? '＋ 새 코드 사전에 추가' : ('코드 편집 — ' + (s.title || '')));
+  setVal($('deName'), s.title);
+  setVal($('deStartFret'), s.startFret);
+  setVal($('deFrets'), s.frets);
+  var strLabels = ['6번 줄 (E)', '5번 줄 (A)', '4번 줄 (D)', '3번 줄 (G)', '2번 줄 (B)', '1번 줄 (e)'];
+  var h = '';
+  for (var i = 0; i < 6; i++){
+    h += '<div class="de-str" data-str="' + i + '"><span class="de-str-lab">' + strLabels[i] + '</span>'
+       + '<label class="de-f"><span>운지</span><input type="number" id="deAbs' + i + '" class="txt small de-abs" data-i="' + i + '" value="' + s.abs[i] + '" min="-1" max="24" step="1"></label>'
+       + '<label class="de-f"><span>손가락</span><input type="text" id="deFinger' + i + '" class="txt small de-fin" data-i="' + i + '" value="' + esc(s.fingers[i] || '') + '" maxlength="3" placeholder="1~4"></label></div>';
+  }
+  $('deStrings').innerHTML = h;
+  renderDictEditBarres();
+}
+function renderDictEditBarres(){
+  var s = dictEditState; if (!s) return;
+  function opts(sel){ var o = ''; for (var i = 0; i < 6; i++) o += '<option value="' + i + '"' + (i === sel ? ' selected' : '') + '>' + (6 - i) + '번 줄</option>'; return o; }
+  var h = '';
+  if (!s.barres.length) h = '<div class="de-none">바레 없음 — 「＋ 바레 추가」로 바레 막대를 넣을 수 있어요</div>';
+  s.barres.forEach(function(b, bi){
+    h += '<div class="de-barre" data-bi="' + bi + '">'
+       + '<label class="de-f"><span>시작 줄</span><select class="txt small de-bfrom" data-bi="' + bi + '">' + opts(b[0]) + '</select></label>'
+       + '<label class="de-f"><span>끝 줄</span><select class="txt small de-bto" data-bi="' + bi + '">' + opts(b[1]) + '</select></label>'
+       + '<label class="de-f"><span>프렛</span><input type="number" class="txt small de-bfret" data-bi="' + bi + '" value="' + b[2] + '" min="1" max="24"></label>'
+       + '<label class="de-f"><span>손가락</span><input type="text" class="txt small de-bfin" data-bi="' + bi + '" value="' + esc(b[3] || '') + '" maxlength="3"></label>'
+       + '<button type="button" class="mini-btn danger-ghost de-bdel" data-bi="' + bi + '" title="이 바레 삭제">✕</button></div>';
+  });
+  $('deBarres').innerHTML = h;
+}
+function readDictEditForm(){
+  var s = dictEditState; if (!s) return;
+  var nm = $('deName'); if (nm) s.title = nm.value.trim();
+  var sf = $('deStartFret'); if (sf) s.startFret = Number(sf.value);
+  var fr = $('deFrets'); if (fr) s.frets = Number(fr.value);
+  $$('#deStrings .de-abs').forEach(function(inp){ s.abs[Number(inp.dataset.i)] = Number(inp.value); });
+  $$('#deStrings .de-fin').forEach(function(inp){ s.fingers[Number(inp.dataset.i)] = inp.value.trim().slice(0, 3); });
+  $$('#deBarres .de-barre').forEach(function(row){
+    var bi = Number(row.dataset.bi); var b = s.barres[bi]; if (!b) return;
+    b[0] = Number(row.querySelector('.de-bfrom').value); b[1] = Number(row.querySelector('.de-bto').value);
+    b[2] = Number(row.querySelector('.de-bfret').value); b[3] = row.querySelector('.de-bfin').value.trim().slice(0, 3);
+  });
+}
+function fillDictEditFromSelected(){
+  var s = dictEditState; if (!s) return;
+  var d = selectedDiag();
+  if (!d){ toast('먼저 작업대에서 코드를 선택해 주세요', 'warn'); return; }
+  if (state.strings !== 6){ toast('코드 사전은 기타 6현 기준이에요 — 기타 6현 코드표에서 가져와 주세요', 'warn'); return; }
+  var parts = diagramToDictParts(d);
+  if (d.title && d.title.trim()) s.title = d.title.trim().slice(0, 40);
+  s.abs = parts.abs; s.fingers = parts.fingers; s.barres = parts.barres; s.startFret = parts.startFret; s.frets = parts.frets;
+  renderDictEditForm();
+  toast('작업대에서 선택한 코드를 폼에 가져왔어요');
+}
+function saveDictEditForm(){
+  var s = dictEditState; if (!s) return;
+  readDictEditForm();
+  var title = String(s.title || '').trim().slice(0, 40);
+  if (!title){ toast('코드명을 입력해 주세요', 'warn'); return; }
+  var sf = Math.round(Number(s.startFret)); if (!isFinite(sf)) sf = 1;
+  var fr = Math.round(Number(s.frets)); if (!isFinite(fr)) fr = DEFAULT_FRETS;
+  if (sf < 1 || sf > MAX_START_FRET){ toast('시작 프렛은 1~24 사이로 입력해 주세요', 'warn'); return; }
+  if (fr < MIN_FRETS || fr > MAX_FRETS){ toast('프렛 수는 3~24 사이로 입력해 주세요', 'warn'); return; }
+  var abs = [], fingers = [];
+  for (var i = 0; i < 6; i++){
+    var a = Math.round(Number(s.abs[i]));
+    if (!isFinite(a) || a < -1 || a > 24 || a === -2){ toast('줄별 운지는 -1(X) · 0(O) · 1~24(프렛)만 넣을 수 있어요', 'warn'); return; }
+    abs.push(a); fingers.push(String(s.fingers[i] || '').trim().slice(0, 3));
+  }
+  var barres = [];
+  for (var bi = 0; bi < s.barres.length; bi++){
+    var b = s.barres[bi];
+    var bf = Math.round(Number(b[0])), bt = Math.round(Number(b[1])), bfr = Math.round(Number(b[2]));
+    if (bf < 0 || bf > 5 || bt < 0 || bt > 5){ toast('바레 시작/끝 줄은 6번 줄~1번 줄 안에서 골라 주세요', 'warn'); return; }
+    if (bf > bt){ var tmp = bf; bf = bt; bt = tmp; }
+    if (!isFinite(bfr) || bfr < 1 || bfr > 24){ toast('바레 프렛은 1~24 사이로 입력해 주세요', 'warn'); return; }
+    barres.push([bf, bt, bfr, String(b[3] || '').trim().slice(0, 3)]);
+  }
+  var cust = dictCustomView();
+  if (state && !state.dictCustom) state.dictCustom = cust;
+  if (s.isNew){
+    var added = { id: s.id, title: title, abs: abs, fingers: fingers, barres: barres, startFret: sf, frets: fr,
+      root: guessDictRoot(title) || '', q: guessDictQual(title) || '', form: 'custom' };
+    cust.added.push(added);
+  } else {
+    var addedIdx = -1;
+    (cust.added || []).forEach(function(a, k){ if (a.id === s.id) addedIdx = k; });
+    if (addedIdx >= 0){
+      var a2 = cust.added[addedIdx];
+      a2.title = title; a2.abs = abs; a2.fingers = fingers; a2.barres = barres; a2.startFret = sf; a2.frets = fr;
+    } else {
+      cust.edited[s.id] = { title: title, abs: abs, fingers: fingers, barres: barres, startFret: sf, frets: fr };
+    }
+  }
+  if (s.isNew) dictFilter = { root: '', qual: 'all', form: '', q: title };   // 새 항목이 바로 보이도록 필터를 전체로 풀고 코드명으로 검색
+  touchDictCustom(); buildDict(); renderDict(); closeDictEdit();
+  toast('「' + title + '」 코드를 사전에 저장했어요');
+}
+function applyDictOverwrite(id){
+  var e = dictFind(id); if (!e) return;
+  var d = selectedDiag();
+  if (!d){ toast('먼저 작업대에서 코드를 선택해 주세요', 'warn'); return; }
+  if (state.strings !== 6){ toast('코드 사전은 기타 6현 기준이에요 — 기타 6현 코드표에서 가져와 주세요', 'warn'); return; }
+  var parts = diagramToDictParts(d);
+  var cust = dictCustomView();
+  if (state && !state.dictCustom) state.dictCustom = cust;
+  var added = (cust.added || []).filter(function(a){ return a.id === id; })[0];
+  if (added){
+    added.abs = parts.abs; added.fingers = parts.fingers; added.barres = parts.barres; added.startFret = parts.startFret; added.frets = parts.frets;
+  } else {
+    cust.edited[id] = { title: e.title, abs: parts.abs, fingers: parts.fingers, barres: parts.barres, startFret: parts.startFret, frets: parts.frets };
+  }
+  touchDictCustom(); buildDict(); renderDict();
+  toast('「' + e.title + '」을(를) 작업대 선택 코드로 덮어썼어요');
+}
+function deleteDictItem(id){
+  var e = dictFind(id); if (!e) return;
+  var isAdded = (e.custom === 'added');
+  showConfirm({ title: '코드 사전에서 삭제', message: '「' + e.title + '」(' + e.formLabel + ')을(를) 사전에서 삭제할까요?\n' + (isAdded ? '내가 추가한 코드라 완전히 삭제돼요.' : '내장 코드는 숨겨지고 「기본값 복구」로 되살릴 수 있어요.'), ok: '삭제', cancel: '취소', danger: true }).then(function(ok){
+    if (!ok) return;
+    var cust = dictCustomView();
+    if (state && !state.dictCustom) state.dictCustom = cust;
+    if (isAdded){ cust.added = (cust.added || []).filter(function(a){ return a.id !== id; }); }
+    else { cust.deleted[id] = true; delete cust.edited[id]; }
+    touchDictCustom(); buildDict(); renderDict();
+    toast('「' + e.title + '」을(를) 사전에서 삭제했어요' + (isAdded ? '' : ' — 「기본값 복구」로 되돌릴 수 있어요'));
+  });
+}
+function resetDictCustom(){
+  showConfirm({ title: '코드 사전 기본값 복구', message: '코드 사전에서 추가·수정·삭제한 내역을 모두 지우고 내장 기본 운지로 되돌릴까요?', ok: '복구', cancel: '취소', danger: true }).then(function(ok){
+    if (!ok) return;
+    var cust = dictCustomView();
+    if (state && !state.dictCustom) state.dictCustom = cust;
+    cust.deleted = {}; cust.edited = {}; cust.added = [];
+    dictFilter = { root: dictFilter.root, qual: dictFilter.qual, form: dictFilter.form, q: dictFilter.q };
+    touchDictCustom(); buildDict(); renderDict();
+    toast('코드 사전을 기본값으로 복구했어요 — ' + DICT_ENTRIES.length + '개 운지');
+  });
+}
+
+/* ============================================================
    공통 유틸
    ============================================================ */
 function $(s, r){ s = String(s); var c = s.charAt(0); if (c !== '#' && c !== '.' && c !== '[') s = '#' + s; return (r || document).querySelector(s); }
@@ -853,6 +1250,41 @@ var saveTimer = null, toastTimer = null;
 var confirmResolve = null, promptResolve = null;
 var drag = null;
 var suppressClickUntil = 0;
+
+/* 이 기기 로컬 보기 설정 — 방향(orientation)·한 줄 장 수(cols)는 마지막으로 쓴 로컬 설정을 따라간다.
+   내보내기·이미지 복사는 화면 설정과 무관하게 항상 가로(horizontal)로 렌더한다(exportState). */
+var viewPrefs = null;
+function loadViewPrefs(){
+  var p = { orientation: null, cols: null };
+  try {
+    var raw = localStorage.getItem(VIEW_PREF_KEY);
+    if (raw){
+      var o = JSON.parse(raw);
+      if (o && (o.orientation === 'vertical' || o.orientation === 'horizontal')) p.orientation = o.orientation;
+      if (o && (o.cols === 1 || o.cols === 2 || o.cols === 3 || o.cols === 4)) p.cols = o.cols;
+    }
+  } catch (e){}
+  viewPrefs = p;
+  return p;
+}
+function saveViewPrefs(){
+  if (!viewPrefs) viewPrefs = { orientation: null, cols: null };
+  try { localStorage.setItem(VIEW_PREF_KEY, JSON.stringify({ orientation: viewPrefs.orientation, cols: viewPrefs.cols })); } catch (e){}
+}
+function setViewPref(k, v){
+  if (!viewPrefs) loadViewPrefs();
+  if (k === 'orientation' && (v === 'vertical' || v === 'horizontal')) viewPrefs.orientation = v;
+  else if (k === 'cols'){ var c = Math.round(Number(v)); if (c >= 1 && c <= 4) viewPrefs.cols = c; }
+  saveViewPrefs();
+}
+function applyViewPrefs(target){
+  if (!viewPrefs) loadViewPrefs();
+  var t = target || state;
+  if (!t) return t;
+  if (viewPrefs.orientation) t.orientation = viewPrefs.orientation;
+  if (viewPrefs.cols) t.cols = viewPrefs.cols;
+  return t;
+}
 
 function baseWorking(inst){
   var p = INSTRUMENTS[inst] || INSTRUMENTS.guitar;
@@ -902,7 +1334,7 @@ function diagramFromPreset(st, pre, id){
 function sampleWorking(inst, titles){
   var w = baseWorking(inst);
   w.diagrams = titles.map(function(t){
-    var list = PRESETS[inst] || [];
+    var list = presetList(inst);
     var pre = null;
     for (var i = 0; i < list.length; i++) if (list[i].title === t) pre = list[i];
     return pre ? diagramFromPreset(w, pre) : blankDiagram(w, { title: t });
@@ -938,6 +1370,7 @@ function defaultState(){
   st.pristine = true;     // 기본 샘플만 있는 새 상태 — 첫 연결 때 서버 보관함이 있으면 서버 것을 받는다
   st.libUpdatedAt = 0;
   st.autoFinger = true;   // 자동 손가락 번호 기본 ON
+  st.dictCustom = defaultDictCustom();
   return st;
 }
 
@@ -1070,6 +1503,7 @@ function normalizeState(raw){
   st.libUpdatedAt = Number(raw.libUpdatedAt) || 0;
   st.autoFinger = raw.autoFinger !== false;
   st.sidebarOpen = !!raw.sidebarOpen;
+  st.dictCustom = normalizeDictCustom(raw.dictCustom);
   return st;
 }
 
@@ -1105,6 +1539,7 @@ function syncCurrentSheet(){
 function sheetToWorking(sheet){
   var cw = cloneWork(sheet);
   for (var k in cw) if (Object.prototype.hasOwnProperty.call(cw, k)) state[k] = cw[k];
+  applyViewPrefs(state);   // 코드표에 예전 방향·cols가 들어 있어도 이 기기 로컬 설정을 우선 적용
   if (!state.diagrams.length) state.diagrams.push(blankDiagram(state));
   if (state.selectedId !== null && !state.diagrams.some(function(d){ return d.id === state.selectedId; })) state.selectedId = state.diagrams[0].id;
   selectedIds = state.selectedId ? [state.selectedId] : [];
@@ -1542,7 +1977,8 @@ function buildSheetSVG(diags, st, opts){
   var H = pad * 2 + rows * cellH + (rows - 1) * gap;
   var bg = (st.bg === 'transparent') ? null : (isHex6(st.bgColor) ? st.bgColor : '#ffffff');
   if (opts.background !== undefined) bg = opts.background;
-  var s = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">';
+  var horiz = st.orientation === 'horizontal';
+  var s = '<svg xmlns="http://www.w3.org/2000/svg" data-orient="' + (horiz ? 'horizontal' : 'vertical') + '" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">';
   if (bg) s += '<rect class="bg" x="0" y="0" width="' + W + '" height="' + H + '" fill="' + esc(bg) + '"></rect>';
   frags.forEach(function(f, i){
     var r = Math.floor(i / cols), c = i % cols;
@@ -1658,14 +2094,56 @@ function renderOrient(){
   var o = state.orientation === 'horizontal' ? 'horizontal' : 'vertical';
   $$('#orientSeg button').forEach(function(b){ b.classList.toggle('active', b.dataset.orient === o); });
 }
+var presetEditMode = false;
+function presetCustomView(key){
+  var c = (state && state.dictCustom && state.dictCustom.presets) ? state.dictCustom.presets[key] : null;
+  return c || { deleted: {}, edited: {}, added: [] };
+}
+function presetList(key){
+  var base = PRESETS[key] || [];
+  var ov = presetCustomView(key);
+  var out = [];
+  base.forEach(function(p){
+    if (ov.deleted[p.title]) return;
+    var e = ov.edited[p.title];
+    if (e) out.push({ title: e.title, abs: e.abs.slice(), fingers: (e.fingers || []).slice(), barres: (e.barres || []).map(function(b){ return b.slice(); }), _key: p.title, _custom: 'edited' });
+    else out.push({ title: p.title, abs: p.abs.slice(), fingers: (p.fingers || []).slice(), barres: (p.barres || []).map(function(b){ return b.slice(); }), _key: p.title, _custom: '' });
+  });
+  (ov.added || []).forEach(function(a){ out.push({ title: a.title, abs: a.abs.slice(), fingers: (a.fingers || []).slice(), barres: (a.barres || []).map(function(b){ return b.slice(); }), _key: a.key, _custom: 'added' }); });
+  return out;
+}
+function presetCustomFor(key){
+  if (!state) return null;
+  if (!state.dictCustom) state.dictCustom = defaultDictCustom();
+  if (!state.dictCustom.presets) state.dictCustom.presets = {};
+  if (!state.dictCustom.presets[key]) state.dictCustom.presets[key] = normalizePresetOverride(null);
+  return state.dictCustom.presets[key];
+}
+function findPresetByKey(pkey){
+  var list = presetList(presetListKey());
+  for (var i = 0; i < list.length; i++) if (list[i]._key === pkey) return list[i];
+  return null;
+}
 function renderPresets(){
   var key = presetListKey();
-  var list = PRESETS[key] || [];
-  $('presets').innerHTML = list.map(function(p){
-    return '<button type="button" class="chip" data-preset="' + esc(p.title) + '" title="‘' + esc(p.title) + '’ 운지를 선택한 코드에 채우기">' + esc(p.title) + '</button>';
+  var list = presetList(key);
+  var editing = !!presetEditMode;
+  var html = list.map(function(p){
+    var tag = p._custom === 'added' ? '<i class="pc-tag">내 추가</i>' : (p._custom === 'edited' ? '<i class="pc-tag">수정</i>' : '');
+    var chip = '<button type="button" class="chip' + (p._custom ? ' custom' : '') + '" data-preset="' + esc(p.title) + '" title="‘' + esc(p.title) + '’ 운지를 선택한 코드에 채우기">' + esc(p.title) + tag + '</button>';
+    if (!editing) return '<span class="preset-item">' + chip + '</span>';
+    return '<span class="preset-item editing">' + chip + '<span class="preset-ops">'
+      + '<button type="button" class="mini-btn" data-preset-rename="' + esc(p._key) + '" title="이름 변경">✎ 이름</button>'
+      + '<button type="button" class="mini-btn" data-preset-overwrite="' + esc(p._key) + '" title="작업대에서 선택한 코드표 내용으로 덮어쓰기">⤓ 현재 코드로 덮어쓰기</button>'
+      + '<button type="button" class="mini-btn danger-ghost" data-preset-del="' + esc(p._key) + '" title="예시 코드 삭제">✕ 삭제</button>'
+      + '</span></span>';
   }).join('');
+  if (!html) html = '<span class="hint" style="margin:0">예시 코드가 없어요 — 「＋ 현재 코드 저장」으로 추가해 보세요.</span>';
+  $('presets').innerHTML = html;
   var pl = INSTRUMENTS[key] ? INSTRUMENTS[key].labelShort : (state.strings + '현');
   setText('presetFor', pl);
+  var eb = $('btnPresetEdit');
+  if (eb){ eb.textContent = editing ? '✓ 편집 완료' : '✎ 편집'; eb.classList.toggle('on', editing); eb.setAttribute('aria-pressed', editing ? 'true' : 'false'); }
 }
 function renderColorRow(){
   var d = selectedDiag();
@@ -1729,7 +2207,7 @@ function syncInspector(){
   } else {
     var idx = state.diagrams.indexOf(d);
     setText('inspCount', multi ? (selectedIds.length + '개 선택') : ((idx + 1) + ' / ' + state.diagrams.length));
-    if (ti){ ti.disabled = false; ti.placeholder = '예: C, Fmaj7, Bm7'; if (ti.value !== d.title) ti.value = d.title; }
+    if (ti){ ti.disabled = false; ti.placeholder = '예: C, FM7, Bm7'; if (ti.value !== d.title) ti.value = d.title; }
     if (sfEl){ sfEl.disabled = false; if (document.activeElement !== sfEl) setVal(sfEl, d.startFret); }
     if (frEl){ frEl.disabled = false; if (document.activeElement !== frEl) setVal(frEl, d.frets); }
   }
@@ -2167,13 +2645,15 @@ function setBgColor(color){
 }
 function changeCols(delta){
   var nc = clamp(state.cols + delta, 1, 4);
-  if (nc === state.cols) return;
+  if (nc === state.cols){ if (!viewPrefs) loadViewPrefs(); if (!viewPrefs.cols) setViewPref('cols', state.cols); return; }
   pushUndo();
   state.cols = nc;
+  setViewPref('cols', nc);
   save(); renderSheet(); syncInspector(); updateUndoUI();
 }
 function setOrientation(o){
   if (o !== 'vertical' && o !== 'horizontal') return;
+  setViewPref('orientation', o);
   if (state.orientation === o) return;
   pushUndo('orient');
   state.orientation = o;
@@ -2182,7 +2662,7 @@ function setOrientation(o){
 }
 function applyPreset(title){
   var key = presetListKey();
-  var list = PRESETS[key] || [];
+  var list = presetList(key);
   var pre = null;
   for (var i = 0; i < list.length; i++) if (list[i].title === title) pre = list[i];
   if (!pre) return;
@@ -2203,6 +2683,101 @@ function applyPreset(title){
   sel = null;
   save(); renderSheet(); syncInspector(); updateUndoUI();
   toast('「' + pre.title + '」 운지를 불러왔어요');
+}
+function diagramToPresetParts(d){
+  var abs = [], fingers = [], barres = [];
+  var n = (state && state.strings) || d.pos.length;
+  for (var i = 0; i < n; i++){
+    var p = (i < d.pos.length) ? d.pos[i] : 0;
+    abs.push(p >= 1 ? clamp(d.startFret + p - 1, 1, 24) : (p === POS_MUTE ? -1 : 0));
+    fingers.push(String((d.fingers && d.fingers[i]) || '').slice(0, 3));
+  }
+  (d.barres || []).forEach(function(b){ if (b.from < n) barres.push([b.from, Math.min(b.to, n - 1), clamp(d.startFret + b.row - 1, 1, 24), String(b.finger || '')]); });
+  return { abs: abs, fingers: fingers, barres: barres };
+}
+function askPresetName(startVal, excludeKey, title, msg){
+  return new Promise(function(resolve){
+    function go(val){
+      showPromptDialog({ title: title || '예시 코드 이름', message: msg || '', value: val || '', placeholder: '예: C, FM7', ok: '확인' }).then(function(v){
+        if (v === null){ resolve(null); return; }
+        v = String(v).trim().slice(0, 40);
+        if (!v){ toast('이름을 입력해 주세요', 'warn'); go(''); return; }
+        var dup = presetList(presetListKey()).some(function(p){ return p.title === v && p._key !== excludeKey; });
+        if (dup){ toast('같은 이름의 예시 코드가 이미 있어요 — 다른 이름을 써 주세요', 'warn'); go(v); return; }
+        resolve(v);
+      });
+    }
+    go(startVal);
+  });
+}
+function saveSelectedAsPreset(){
+  var d = selectedDiag();
+  if (!d){ toast('먼저 작업대에서 코드를 선택해 주세요', 'warn'); return; }
+  var key = presetListKey();
+  askPresetName((d.title || '').trim(), null, '새 예시 코드 이름', '작업대에서 선택한 코드표 내용을 새 예시 코드로 저장해요.').then(function(v){
+    if (!v) return;
+    var parts = diagramToPresetParts(d);
+    var ov = presetCustomFor(key); if (!ov) return;
+    ov.added.push({ key: uid('p'), title: v, abs: parts.abs, fingers: parts.fingers, barres: parts.barres });
+    touchDictCustom(); renderPresets();
+    toast('「' + v + '」 새 예시 코드로 저장했어요');
+  });
+}
+function overwritePresetFromSelected(pkey){
+  var p = findPresetByKey(pkey); if (!p) return;
+  var d = selectedDiag();
+  if (!d){ toast('먼저 작업대에서 코드를 선택해 주세요', 'warn'); return; }
+  var parts = diagramToPresetParts(d);
+  var title = (d.title && d.title.trim()) ? d.title.trim().slice(0, 40) : p.title;
+  if (title !== p.title && presetList(presetListKey()).some(function(x){ return x.title === title && x._key !== pkey; })) title = p.title;
+  var key = presetListKey();
+  var ov = presetCustomFor(key); if (!ov) return;
+  if (p._custom === 'added'){
+    var a = (ov.added || []).filter(function(x){ return x.key === pkey; })[0];
+    if (a){ a.title = title; a.abs = parts.abs; a.fingers = parts.fingers; a.barres = parts.barres; }
+  } else {
+    ov.edited[pkey] = { title: title, abs: parts.abs, fingers: parts.fingers, barres: parts.barres };
+  }
+  touchDictCustom(); renderPresets();
+  toast('「' + p.title + '」 예시 코드를 작업대 선택 코드로 덮어썼어요' + (title !== p.title ? ' (' + title + ')' : ''));
+}
+function renamePresetItem(pkey){
+  var p = findPresetByKey(pkey); if (!p) return;
+  askPresetName(p.title, pkey, '예시 코드 이름 변경').then(function(v){
+    if (!v || v === p.title) return;
+    var key = presetListKey(); var ov = presetCustomFor(key); if (!ov) return;
+    if (p._custom === 'added'){
+      var a = (ov.added || []).filter(function(x){ return x.key === pkey; })[0];
+      if (a) a.title = v;
+    } else {
+      var cur = ov.edited[pkey] || { title: p.title, abs: p.abs.slice(), fingers: p.fingers.slice(), barres: p.barres.map(function(b){ return b.slice(); }) };
+      cur.title = v;
+      ov.edited[pkey] = cur;
+    }
+    touchDictCustom(); renderPresets();
+    toast('예시 코드 이름을 「' + v + '」(으)로 바꿨어요');
+  });
+}
+function deletePresetItem(pkey){
+  var p = findPresetByKey(pkey); if (!p) return;
+  showConfirm({ title: '예시 코드 삭제', message: '「' + p.title + '」 예시 코드를 삭제할까요?\n' + (p._custom === 'added' ? '내가 추가한 예시 코드라 완전히 삭제돼요.' : '내장 예시 코드는 숨겨지고 「기본값 복구」로 되살릴 수 있어요.'), ok: '삭제', cancel: '취소', danger: true }).then(function(ok){
+    if (!ok) return;
+    var key = presetListKey(); var ov = presetCustomFor(key); if (!ov) return;
+    if (p._custom === 'added') ov.added = (ov.added || []).filter(function(x){ return x.key !== pkey; });
+    else { ov.deleted[pkey] = true; delete ov.edited[pkey]; }
+    touchDictCustom(); renderPresets();
+    toast('「' + p.title + '」 예시 코드를 삭제했어요');
+  });
+}
+function resetPresets(){
+  var key = presetListKey();
+  showConfirm({ title: '예시 코드 기본값 복구', message: '이 악기의 예시 코드를 기본값으로 되돌릴까요?\n추가·수정·삭제한 예시 코드가 모두 지워져요.', ok: '복구', cancel: '취소', danger: true }).then(function(ok){
+    if (!ok) return;
+    var ov = presetCustomFor(key); if (!ov) return;
+    ov.deleted = {}; ov.edited = {}; ov.added = [];
+    touchDictCustom(); renderPresets();
+    toast('예시 코드를 기본값으로 복구했어요');
+  });
 }
 function clearAll(){
   showConfirm({ title: '코드표 비우기', message: '이 코드표의 코드를 모두 비울까요?\nCtrl+Z로 되돌릴 수 있어요.', ok: '비우기', cancel: '취소', danger: true }).then(function(ok){
@@ -2230,6 +2805,7 @@ function makeBlankSheet(name, folderId){
   w.instrument = state.instrument; w.strings = state.strings; w.tuning = state.tuning.slice();
   w.showTuning = state.showTuning; w.showFingers = state.showFingers; w.showMarks = state.showMarks;
   w.bg = state.bg; w.bgColor = state.bgColor; w.cols = state.cols; w.orientation = state.orientation === 'horizontal' ? 'horizontal' : 'vertical';
+  applyViewPrefs(w);
   var d = blankDiagram(w); w.diagrams = [d]; w.selectedId = d.id;
   return sheetMetaFromWorking(w, { name: name || '', folderId: folderId || '', favorite: false, createdAt: now, updatedAt: now });
 }
@@ -2262,6 +2838,7 @@ function duplicateSheet(id){
   if (!src) return;
   var copy = clone(src);
   copy.id = uid('sh');
+  applyViewPrefs(copy);
   var baseName = src.name ? src.name : sheetDerivedTitle(src);
   copy.name = (baseName + ' 복사').slice(0, 60);
   copy.createdAt = Date.now(); copy.updatedAt = Date.now();
@@ -2439,14 +3016,21 @@ function importJsonFile(file){
    내보내기 (PNG · 이미지 복사 · SVG)
    ============================================================ */
 function sanitizeName(s){
-  return String(s == null ? '' : s).replace(/[\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim() || '코드운지표';
+  return String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, '').replace(/[\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim().replace(/^\.+/, '').trim() || '코드운지표';
 }
 function exportName(mode, ext){
   var base;
   if (mode === 'single'){ base = sanitizeName((selectedDiag() && selectedDiag().title) || '코드'); }
   else if (state.diagrams.length === 1) base = sanitizeName(state.diagrams[0].title || '코드운지표');
-  else base = '코드운지표';
+  else base = sanitizeName(sheetDisplayTitle(currentSheet()));
   return base + '.' + ext;
+}
+/* 내보내기·이미지 복사는 화면 보기 방향과 무관하게 항상 가로(horizontal) 모드로 렌더 — 원본 state는 건드리지 않는다 */
+function exportState(st){
+  var c = {};
+  for (var k in st) if (Object.prototype.hasOwnProperty.call(st, k)) c[k] = st[k];
+  c.orientation = 'horizontal';
+  return c;
 }
 function sheetBackground(){
   return (state.bg === 'transparent') ? null : (isHex6(state.bgColor) ? state.bgColor : '#ffffff');
@@ -2505,7 +3089,7 @@ async function exportPNG(mode){
     var one = selectedDiag();
     if (mode === 'single' && !one){ toast('선택한 코드가 없어요 — 카드를 먼저 선택하세요', 'warn'); return; }
     var diags = mode === 'single' ? [one] : state.diagrams;
-    var sh = buildSheetSVG(diags, state);
+    var sh = buildSheetSVG(diags, exportState(state));
     var blob = await rasterizeToBlob(sh.svg, sh.w, sh.h, EXPORT_SCALE, sheetBackground());
     await saveBlob(blob, exportName(mode, 'png'), [{ description: 'PNG 이미지', accept: { 'image/png': ['.png'] } }]);
   } catch (err){
@@ -2517,7 +3101,7 @@ async function exportSVG(mode){
     var one = selectedDiag();
     if (mode === 'single' && !one){ toast('선택한 코드가 없어요 — 카드를 먼저 선택하세요', 'warn'); return; }
     var diags = mode === 'single' ? [one] : state.diagrams;
-    var sh = buildSheetSVG(diags, state);
+    var sh = buildSheetSVG(diags, exportState(state));
     var src = '<?xml version="1.0" encoding="UTF-8"?>\n' + sh.svg;
     var blob = new Blob([src], { type: 'image/svg+xml;charset=utf-8' });
     await saveBlob(blob, exportName(mode, 'svg'), [{ description: 'SVG 벡터 이미지', accept: { 'image/svg+xml': ['.svg'] } }]);
@@ -2541,7 +3125,7 @@ async function copyImage(scope){
   }
   try {
     if (!navigator.clipboard || typeof navigator.clipboard.write !== 'function' || typeof window.ClipboardItem === 'undefined') throw new Error('unsupported');
-    var sh = buildSheetSVG(diags, state);
+    var sh = buildSheetSVG(diags, exportState(state));
     var blob = await rasterizeToBlob(sh.svg, sh.w, sh.h, EXPORT_SCALE, sheetBackground());
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
     toast(label + ' ' + count + '장 이미지 복사됨 (카톡 Ctrl+V)', null, 3200);
@@ -3026,9 +3610,15 @@ function bindEvents(){
     applyFinger(this.value.trim().slice(0, 3));
   });
   $('presets').addEventListener('click', function(e){
+    var rn = e.target.closest('[data-preset-rename]'); if (rn){ renamePresetItem(rn.dataset.presetRename); return; }
+    var ow = e.target.closest('[data-preset-overwrite]'); if (ow){ overwritePresetFromSelected(ow.dataset.presetOverwrite); return; }
+    var dl = e.target.closest('[data-preset-del]'); if (dl){ deletePresetItem(dl.dataset.presetDel); return; }
     var b = e.target.closest('[data-preset]'); if (!b) return;
     applyPreset(b.dataset.preset);
   });
+  $('btnPresetEdit').addEventListener('click', function(){ presetEditMode = !presetEditMode; renderPresets(); });
+  $('btnPresetSave').addEventListener('click', saveSelectedAsPreset);
+  $('btnPresetReset').addEventListener('click', resetPresets);
   $('colMinus').addEventListener('click', function(){ changeCols(-1); });
   $('colPlus').addEventListener('click', function(){ changeCols(1); });
   $('inpTuning').addEventListener('change', function(){
@@ -3099,12 +3689,36 @@ function bindEvents(){
   $('dictQualSeg').addEventListener('click', function(e){ var b = e.target.closest('button[data-qual]'); if (!b) return; dictFilter.qual = b.dataset.qual; renderDict(); });
   $('dictFormSeg').addEventListener('click', function(e){ var b = e.target.closest('button[data-form]'); if (!b) return; dictFilter.form = b.dataset.form; renderDict(); });
   $('dictSearch').addEventListener('input', function(){ dictFilter.q = this.value; renderDict(); });
+  $('btnDictAddCurrent').addEventListener('click', function(){ openDictEdit('__new__'); });
+  $('btnDictReset').addEventListener('click', resetDictCustom);
   $('dictBody').addEventListener('click', function(e){
+    var ed = e.target.closest('[data-dict-edit]'); if (ed){ openDictEdit(ed.dataset.dictEdit); return; }
+    var ow = e.target.closest('[data-dict-overwrite]'); if (ow){ applyDictOverwrite(ow.dataset.dictOverwrite); return; }
+    var dl = e.target.closest('[data-dict-del]'); if (dl){ deleteDictItem(dl.dataset.dictDel); return; }
     var add = e.target.closest('[data-dict-add]');
     if (add){ applyDictLoad(add.dataset.dictAdd, 'add'); return; }
     var ld = e.target.closest('[data-dict-load]');
     if (ld){ applyDictLoad(ld.dataset.dictLoad, 'load'); return; }
   });
+  // 코드 사전 편집 폼
+  $('deClose').addEventListener('click', closeDictEdit);
+  $('deCancel').addEventListener('click', closeDictEdit);
+  $('deSave').addEventListener('click', saveDictEditForm);
+  $('deFromWork').addEventListener('click', fillDictEditFromSelected);
+  $('deAddBarre').addEventListener('click', function(){
+    if (!dictEditState) return;
+    readDictEditForm();
+    var sf = clamp(Math.round(Number(dictEditState.startFret)) || 1, 1, 24);
+    dictEditState.barres.push([0, 5, sf, '1']);
+    renderDictEditBarres();
+  });
+  $('deBarres').addEventListener('click', function(e){
+    var del = e.target.closest('.de-bdel'); if (!del || !dictEditState) return;
+    readDictEditForm();
+    dictEditState.barres.splice(Number(del.dataset.bi), 1);
+    renderDictEditBarres();
+  });
+  $('dictEditWrap').addEventListener('click', function(e){ if (e.target === $('dictEditWrap')) closeDictEdit(); });
 
   bindSheetEvents();
 
@@ -3114,6 +3728,7 @@ function bindEvents(){
     var isField = !!(tgt && (tgt.tagName === 'INPUT' || tgt.tagName === 'TEXTAREA' || tgt.tagName === 'SELECT' || tgt.isContentEditable));
     if (e.key === 'Escape'){
       if (copyPopOpen){ closeCopyPopover(); return; }
+      if ($('dictEditWrap').classList.contains('open')){ closeDictEdit(); return; }
       if ($('confirmWrap').classList.contains('open')){ closeConfirm(false); return; }
       if ($('promptWrap').classList.contains('open')){ closePrompt(null); return; }
       if ($('dictWrap').classList.contains('open')){ closeDict(); return; }
@@ -3135,7 +3750,7 @@ function bindEvents(){
         e.preventDefault(); redo(); return;
       }
       // 입력칸/편집 가능 요소 포커스 중에는 브라우저 기본 텍스트 복사·붙여넣기 유지
-      var modalOpen = ['confirmWrap', 'promptWrap', 'dictWrap', 'syncWrap'].some(function(id){ var w = $(id); return w && w.classList.contains('open'); });
+      var modalOpen = ['confirmWrap', 'promptWrap', 'dictWrap', 'dictEditWrap', 'syncWrap'].some(function(id){ var w = $(id); return w && w.classList.contains('open'); });
       if (k === 'c' && !isField && !modalOpen){
         e.preventDefault(); copySelectedCards(); return;
       }
@@ -3226,7 +3841,7 @@ function buildSyncDoc(){
   var del = state.deletedIds || {};
   Object.keys(del).forEach(function(k){ var t = Number(del[k]); if (k && isFinite(t) && t > 0) deletedIds[k] = Math.round(t); });
   return { app: 'chord-diagram-studio', v: 2, syncedAt: Date.now(), libUpdatedAt: Number(state.libUpdatedAt) || 0,
-    folders: folders, sheets: sheets, deletedIds: deletedIds };
+    folders: folders, sheets: sheets, deletedIds: deletedIds, custom: normalizeDictCustom(state.dictCustom) };
 }
 
 function normalizeRemoteDoc(d){
@@ -3251,7 +3866,7 @@ function normalizeRemoteDoc(d){
   if (d.deletedIds && typeof d.deletedIds === 'object' && !Array.isArray(d.deletedIds)){
     Object.keys(d.deletedIds).forEach(function(k){ var t = Number(d.deletedIds[k]); if (k && isFinite(t) && t > 0) deletedIds[k] = Math.round(t); });
   }
-  return { app: 'chord-diagram-studio', v: 2, libUpdatedAt: Number(d.libUpdatedAt) || 0, folders: folders, sheets: sheets, deletedIds: deletedIds };
+  return { app: 'chord-diagram-studio', v: 2, libUpdatedAt: Number(d.libUpdatedAt) || 0, folders: folders, sheets: sheets, deletedIds: deletedIds, custom: normalizeDictCustom(d.custom) };
 }
 
 function canonJson(v){
@@ -3262,7 +3877,7 @@ function canonJson(v){
   return JSON.stringify(v === undefined ? null : v);
 }
 function syncContentSig(doc){
-  return canonJson({ folders: doc.folders || [], sheets: doc.sheets || [], deletedIds: doc.deletedIds || {} });
+  return canonJson({ folders: doc.folders || [], sheets: doc.sheets || [], deletedIds: doc.deletedIds || {}, custom: normalizeDictCustom(doc.custom) });
 }
 
 /* 항목별 최신 updatedAt 병합 + 삭제 tombstone 반영 */
@@ -3298,8 +3913,10 @@ function mergeSyncDocs(local, remote){
   });
   var fids = {}; mf.list.forEach(function(f){ fids[f.id] = true; });
   ms.list.forEach(function(s){ if (s.folderId && !fids[s.folderId]) s.folderId = ''; });
+  var lc = normalizeDictCustom(local.custom), rc = normalizeDictCustom(remote.custom);
+  var custom = (rc.updatedAt > lc.updatedAt) ? rc : lc;
   var merged = { app: 'chord-diagram-studio', v: 2, libUpdatedAt: Math.max(Number(local.libUpdatedAt) || 0, Number(remote.libUpdatedAt) || 0),
-    folders: mf.list, sheets: ms.list, deletedIds: deletions };
+    folders: mf.list, sheets: ms.list, deletedIds: deletions, custom: custom };
   return {
     doc: merged,
     localChanged: syncContentSig(merged) !== syncContentSig(local),
@@ -3319,9 +3936,12 @@ function applySyncDoc(doc){
     state.deletedIds = {};
     var del = doc.deletedIds || {};
     Object.keys(del).forEach(function(k){ var t = Number(del[k]); if (k && isFinite(t) && t > 0) state.deletedIds[k] = Math.round(t); });
+    state.dictCustom = normalizeDictCustom(doc.custom);
+    if (typeof buildDict === 'function') buildDict();
     if (Number(doc.libUpdatedAt) > (Number(state.libUpdatedAt) || 0)) state.libUpdatedAt = Number(doc.libUpdatedAt);
     if (!state.sheets.some(function(s){ return s.id === state.currentSheetId; })) state.currentSheetId = state.sheets[0].id;
     sheetToWorking(currentSheet());
+    applyViewPrefs(state);   // 동기화 Pull 후에도 이 기기 로컬 방향·cols 설정 유지
     if (state.selectedId !== null && !state.diagrams.some(function(d){ return d.id === state.selectedId; })) state.selectedId = state.diagrams[0].id;
     selectedIds = state.selectedId ? [state.selectedId] : [];
     if (state.activeFolder !== 'all' && state.activeFolder !== 'fav' && state.activeFolder !== 'none' && !state.folders.some(function(f){ return f.id === state.activeFolder; })) state.activeFolder = 'all';
@@ -3329,6 +3949,7 @@ function applySyncDoc(doc){
     lastLibSig = libSignature();
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
     renderAll(); syncInspector(); updateUndoUI();
+    if ($('dictWrap') && $('dictWrap').classList.contains('open')) renderDict();
     var sb = $('btnSidebar'); if (sb) sb.setAttribute('aria-expanded', state.sidebarOpen ? 'true' : 'false');
   } finally { syncApplying = false; }
 }
@@ -3543,6 +4164,8 @@ function init(){
     if (raw) state = normalizeState(JSON.parse(raw));
   } catch (e){ state = null; }
   if (!state) state = defaultState();
+  loadViewPrefs();
+  applyViewPrefs(state);
   sel = null; workDirty = false;
   buildDict();
   lastLibSig = libSignature();
@@ -3559,19 +4182,21 @@ function init(){
 
 window.ChordDiagram = {
   getState: function(){ var o = JSON.parse(JSON.stringify(state)); o.selectedIds = selectedIds.slice(); o.clipboardCount = cardClipboard && cardClipboard.items ? cardClipboard.items.length : 0; return o; },
-  buildSheetSVGFor: function(diags){ return buildSheetSVG(diags, state); },
+  buildSheetSVGFor: function(diags){ return buildSheetSVG(diags, exportState(state)); },
   getSelectedIds: function(){ return selectedIds.slice(); },
   copySelectedCards: function(){ return copySelectedCards(); },
   pasteCards: function(){ return pasteCards(); },
   copyAllCards: function(){ return copyAllCards(); },
   setOrientation: setOrientation,
   copyImage: copyImage,
-  buildSheetSVG: function(mode){ var diags = mode === 'single' ? [selectedDiag()] : state.diagrams; return buildSheetSVG(diags, state); },
+  buildSheetSVG: function(mode){ var diags = mode === 'single' ? [selectedDiag()] : state.diagrams; return buildSheetSVG(diags, exportState(state)); },
   rasterizeToBlob: rasterizeToBlob,
   layoutTitle: layoutTitle,
   tokenizeTitle: tokenizeTitle,
   sheetBackground: sheetBackground,
   getDictEntries: function(){ return JSON.parse(JSON.stringify(DICT_ENTRIES)); },
+  getDictCustom: function(){ return JSON.parse(JSON.stringify(state && state.dictCustom ? state.dictCustom : defaultDictCustom())); },
+  getPresets: function(inst){ return JSON.parse(JSON.stringify(presetList(inst || presetListKey()))); },
   dictEntryToDiagram: dictEntryToDiagram,
   PRESETS: PRESETS,
   INSTRUMENTS: INSTRUMENTS,
