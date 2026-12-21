@@ -44,7 +44,8 @@ code{font-family:'D2Coding','Noto Sans Mono CJK KR',ui-monospace,Consolas,monosp
 .tb-div{width:1px;height:20px;background:var(--line);margin:0 3px}
 
 .ribbon{flex:none;display:flex;flex-wrap:nowrap;align-items:stretch;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;padding:3px 4px;row-gap:2px;z-index:19;scrollbar-width:thin}
-.rb-group{display:flex;flex-direction:column;justify-content:center;padding:1px 9px 2px;border-right:1px solid var(--line);flex:none}
+.rb-group{display:flex;flex-direction:column;justify-content:center;padding:1px 6px 2px;border-right:1px solid var(--line);flex:none}
+.rb-body > button{padding:5px 8px}
 .rb-group:last-child{border-right:0}
 .rb-label{font-size:10.5px;font-weight:800;color:#94a3b8;letter-spacing:.02em;margin-bottom:4px;display:flex;align-items:center;gap:5px;white-space:nowrap}
 .rb-body{display:flex;align-items:center;gap:5px;white-space:nowrap}
@@ -60,7 +61,7 @@ code{font-family:'D2Coding','Noto Sans Mono CJK KR',ui-monospace,Consolas,monosp
 .stepper input.step-num{flex:1;width:100%;min-width:28px;border:0;background:transparent;text-align:center;font-family:inherit;font-size:12.5px;font-weight:800;color:#111827;padding:2px 0;outline:none;border-radius:6px;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
 .stepper input.step-num::-webkit-outer-spin-button,.stepper input.step-num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .stepper input.step-num:focus{background:var(--accent-2);box-shadow:inset 0 0 0 1.5px var(--accent)}
-.tg{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;color:#64748b;background:#fff}
+.tg{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:5px 8px;font-size:12px;font-weight:700;color:#64748b;background:#fff}
 .tg .led{width:7px;height:7px;border-radius:50%;background:#cbd5e1;display:inline-block;flex:none}
 .tg.on{background:var(--accent-2);border-color:#c7d2fe;color:var(--accent)}
 .tg.on .led{background:var(--accent)}
@@ -72,7 +73,11 @@ input[type=color]{width:30px;height:26px;padding:0;border:1px solid var(--line);
 .card{position:relative;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 8px 10px;display:flex;flex-direction:column;align-items:center;cursor:pointer;min-height:var(--cell-h,340px);transition:border-color .12s,box-shadow .12s}
 .card:hover{border-color:#cbd5e1}
 .card.selected{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.14)}
-.card .diagram-hold{flex:1;display:flex;align-items:center;justify-content:center;width:100%;padding-top:24px;border-radius:9px}
+.card.selected .card-idx{background:var(--accent);color:#fff}
+.card.sel-primary{border-color:var(--accent);box-shadow:0 0 0 4px rgba(79,70,229,.24)}
+.card .diagram-hold{flex:1;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;padding-top:24px;border-radius:9px}
+.card.orient-horizontal .diagram-hold{overflow-x:auto;overflow-y:hidden;justify-content:flex-start;scrollbar-width:thin}
+.card.orient-horizontal .diagram-hold svg.diagram{flex:none;margin:0 auto}
 .card.transparent .diagram-hold{background:conic-gradient(#eceff3 25%, #fff 0 50%, #eceff3 0 75%, #fff 0) 0 0/16px 16px}
 .card svg.diagram{width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none}
 .card-top{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:2}
@@ -111,6 +116,9 @@ input[type=color]{width:30px;height:26px;padding:0;border:1px solid var(--line);
 .sw{width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #cbd5e1;padding:0;cursor:pointer;flex:none}
 .sw:hover{transform:scale(1.08)}
 .sw.sel{box-shadow:0 0 0 2.5px var(--accent)}
+.sw:disabled{opacity:.32;cursor:not-allowed;transform:none}
+#noselHint{color:#475569;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:9px;padding:8px 10px;margin:2px 0 8px}
+#multiHint{color:#3730a3;background:var(--accent-2);border:1px solid #c7d2fe;border-radius:9px;padding:7px 10px;margin:2px 0 8px}
 .btn-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .hint{font-size:11.5px;color:#7c8798;line-height:1.55;margin:4px 0 6px}
 .finger-target{font-size:12px;font-weight:800;color:#334155;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:6px 9px;margin-bottom:7px}
@@ -224,6 +232,13 @@ body.sidebar-open .sb-backdrop{opacity:1;pointer-events:auto}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(16px);background:#111827;color:#fff;font-size:13px;font-weight:600;padding:10px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(2,6,23,.3);opacity:0;pointer-events:none;transition:opacity .18s, transform .18s;z-index:95;max-width:calc(100vw - 30px);text-align:center;white-space:pre-line}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 #toast.warn{background:#b45309}
+.copy-pop{position:fixed;z-index:75;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 34px rgba(15,23,42,.22);padding:9px;display:flex;flex-direction:column;gap:6px;width:196px}
+.copy-pop[hidden]{display:none !important}
+.copy-pop-title{font-size:11px;font-weight:800;color:#64748b;padding:1px 3px 3px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.copy-pop-title span{font-weight:700;font-size:10.5px;color:#94a3b8}
+.copy-pop button{width:100%;padding:8px 10px;font-size:12.5px;font-weight:800;text-align:left;display:flex;align-items:center;justify-content:space-between}
+.copy-pop button span{font-weight:700;font-size:11.5px;opacity:.85}
+.copy-pop button:disabled{opacity:.42}
 </style>
 </head>
 <body>
@@ -242,6 +257,10 @@ body.sidebar-open .sb-backdrop{opacity:1;pointer-events:auto}
       <button type="button" class="icon-btn" id="btnRedo" title="다시 실행 (Ctrl+Y)" aria-label="다시 실행" disabled>↷</button>
       <span class="tb-div"></span>
       <button type="button" id="btnAdd" title="이 코드표에 코드 칸 추가">＋ 코드 추가</button>
+      <button type="button" id="btnCardCopy" title="선택한 코드표 복사 (Ctrl+C) — 여러 장 선택하면 전부 복사">복사</button>
+      <button type="button" id="btnCardPaste" title="복사한 코드표 붙여넣기 (Ctrl+V)">붙여넣기</button>
+      <button type="button" id="btnCardsCopyAll" title="현재 코드표의 모든 카드를 통째로 복사 — 다른 묶음에 전체 붙여넣기">전체 복사</button>
+      <button type="button" id="btnCardsPasteAll" title="복사한 코드표 전부를 이 묶음에 붙여넣기">전체 붙여넣기</button>
       <button type="button" id="btnClear" class="danger-ghost" title="이 코드표를 모두 비우기">초기화</button>
       <span class="tb-div"></span>
       <button type="button" id="btnSync" class="sync-btn" data-state="off" aria-haspopup="dialog" title="☁️ Supabase 클라우드 동기화 설정"><span class="sync-dot" id="syncDot" aria-hidden="true"></span>☁️ 동기화</button>
@@ -255,19 +274,28 @@ body.sidebar-open .sb-backdrop{opacity:1;pointer-events:auto}
         <div class="seg" id="instSeg" role="group" aria-label="악기 프리셋">
           <button type="button" data-inst="guitar" title="통기타·일렉기타 6현 · E A D G B E">기타 6현</button>
           <button type="button" data-inst="ukulele" title="우쿨렐레 4현 · G C E A">우쿨렐레</button>
-          <button type="button" data-inst="bass4" title="베이스 4현 · E A D G">베이스 4현</button>
-          <button type="button" data-inst="bass5" title="베이스 5현 · B E A D G">베이스 5현</button>
+          <button type="button" data-inst="bass4" title="베이스 4현 · E A D G">베이스4</button>
+          <button type="button" data-inst="bass5" title="베이스 5현 · B E A D G">베이스5</button>
         </div>
         <div class="stepper" title="줄 수 (4~6)"><span>현</span><button type="button" id="strMinus" aria-label="줄 수 줄이기">−</button><b id="stringsVal">6</b><button type="button" id="strPlus" aria-label="줄 수 늘리기">+</button></div>
       </div>
     </div>
     <div class="rb-group">
+      <div class="rb-label">방향</div>
+      <div class="rb-body">
+        <div class="seg" id="orientSeg" role="group" aria-label="코드표 방향">
+          <button type="button" data-orient="vertical" class="active" title="세로 보기 (기본) — 왼쪽 6번 줄 → 오른쪽 1번 줄">세로</button>
+          <button type="button" data-orient="horizontal" title="가로 보기 — 기타 지판을 눕힌 방향 · 위 1번 줄(고음 e) → 아래 6번 줄, 왼쪽 너트 → 오른쪽 높은 프렛">가로</button>
+        </div>
+      </div>
+    </div>
+    <div class="rb-group">
       <div class="rb-label">표시</div>
       <div class="rb-body">
-        <button type="button" class="tg on" id="tgTuning" aria-pressed="true"><i class="led"></i>튜닝 라벨</button>
-        <button type="button" class="tg on" id="tgFingers" aria-pressed="true"><i class="led"></i>손가락 번호</button>
-        <button type="button" class="tg on" id="tgAutoFinger" aria-pressed="true" title="새 점·바레를 추가할 때마다 클릭한 순서대로 아직 안 쓰인 가장 작은 번호(1 → 2 → 3 → 4)를 자동으로 붙여요"><i class="led"></i>자동 손가락 번호</button>
-        <button type="button" class="tg on" id="tgMarks" aria-pressed="true"><i class="led"></i>O / X 표시</button>
+        <button type="button" class="tg on" id="tgTuning" aria-pressed="true" title="줄 아래(가로 보기는 오른쪽) 튜닝 음 이름 라벨 표시"><i class="led"></i>튜닝</button>
+        <button type="button" class="tg on" id="tgFingers" aria-pressed="true" title="점·바레 위 손가락 번호 표시"><i class="led"></i>손가락</button>
+        <button type="button" class="tg on" id="tgAutoFinger" aria-pressed="true" title="새 점·바레를 추가할 때마다 클릭한 순서대로 아직 안 쓰인 가장 작은 번호(1 → 2 → 3 → 4)를 자동으로 붙여요"><i class="led"></i>자동 번호</button>
+        <button type="button" class="tg on" id="tgMarks" aria-pressed="true" title="안 누른 줄의 O(개방) / X(뮤트) 표시 — 클릭하면 O ↔ X"><i class="led"></i>O/X 표시</button>
       </div>
     </div>
     <div class="rb-group">
@@ -284,9 +312,9 @@ body.sidebar-open .sb-backdrop{opacity:1;pointer-events:auto}
       <div class="rb-label">내보내기 · 고해상도 3× PNG</div>
       <div class="rb-body">
         <button type="button" class="primary" id="btnPngAll" title="한 장 전체를 PNG로 저장">⬇ PNG 저장</button>
-        <button type="button" id="btnPngSel" title="선택한 코드 하나만 PNG로 저장">선택만 PNG</button>
-        <button type="button" id="btnCopy" title="클립보드에 이미지로 복사 — 카톡에 Ctrl+V">📋 이미지 복사</button>
-        <button type="button" id="btnSvg" title="벡터 SVG로 저장">SVG 저장</button>
+        <button type="button" id="btnPngSel" title="선택한 코드 하나만 PNG로 저장">선택 PNG</button>
+        <button type="button" id="btnCopy" title="PNG 이미지 복사 — 선택 복사 / 전체 복사 선택 팝업 (카톡에 Ctrl+V)" aria-haspopup="true" aria-expanded="false">📋 이미지 복사</button>
+        <button type="button" id="btnSvg" title="벡터 SVG로 저장">SVG</button>
       </div>
     </div>
   </div>
@@ -294,16 +322,18 @@ body.sidebar-open .sb-backdrop{opacity:1;pointer-events:auto}
   <div class="main">
     <div class="sheet-wrap" id="sheetWrap">
       <div class="sheet" id="sheet"></div>
-      <div class="sheet-hint">💡 <b>격자 교차점 클릭</b> = 점 추가/제거 · <b>위쪽(O/X 자리) 클릭</b> = O → X → 없음 · <b>가로로 드래그</b> = 바레 막대 · <b>점·바레 우클릭</b> = 손가락 번호 · <b>제목 더블클릭</b> = 제목 편집 · 바레 클릭 = 바레 제거</div>
+      <div class="sheet-hint">💡 <b>격자 교차점 클릭</b> = 점 추가/제거 · <b>O/X 자리 클릭</b> = O ↔ X · <b>드래그</b> = 바레 막대 · <b>점·바레 우클릭</b> = 손가락 번호 · <b>제목 더블클릭</b> = 제목 편집 · <b>Ctrl/Shift+클릭</b> = 여러 장 선택 · <b>빈 공간 클릭</b> = 선택 해제</div>
     </div>
 
     <aside class="inspector" id="inspector" aria-label="선택한 코드 설정">
       <div class="sec">
         <div class="sec-title"><span>선택한 코드</span><span class="count" id="inspCount">1 / 5</span></div>
+        <div class="hint" id="noselHint" hidden>선택된 코드표가 없어요 — 카드를 클릭하면 선택되고, <b>예시 코드</b>를 누르면 맨 뒤에 새 카드로 추가돼요. <b>Ctrl+클릭</b> 다중 선택 · <b>Shift+클릭</b> 범위 선택 · <b>Ctrl+A</b> 전체 선택.</div>
+        <div class="hint" id="multiHint" hidden></div>
         <label class="fld"><span>코드 제목</span><input type="text" id="inpTitle" class="txt title-inp" placeholder="예: C, Fmaj7, Bm7" maxlength="40" autocomplete="off" spellcheck="false"></label>
         <div class="field-row">
-          <div class="fld"><span>시작 프렛</span><div class="stepper wide" title="시작 프렛 (1~15) — 1보다 크면 너트 대신 ‘Nfr’ 표시"><button type="button" id="sfMinus" aria-label="시작 프렛 내리기">−</button><input type="number" id="startFretVal" class="step-num" min="1" max="15" step="1" value="1" inputmode="numeric" aria-label="시작 프렛 (1~15) 숫자 직접 입력"><button type="button" id="sfPlus" aria-label="시작 프렛 올리기">+</button></div></div>
-          <div class="fld"><span>프렛 수</span><div class="stepper wide" title="보여 줄 프렛 칸 수 (3~6)"><button type="button" id="frMinus" aria-label="프렛 수 줄이기">−</button><input type="number" id="fretsVal" class="step-num" min="3" max="6" step="1" value="5" inputmode="numeric" aria-label="프렛 수 (3~6) 숫자 직접 입력"><button type="button" id="frPlus" aria-label="프렛 수 늘리기">+</button></div></div>
+          <div class="fld"><span>시작 프렛</span><div class="stepper wide" title="시작 프렛 (1~24) — 1보다 크면 너트 대신 ‘Nfr’ 표시"><button type="button" id="sfMinus" aria-label="시작 프렛 내리기">−</button><input type="number" id="startFretVal" class="step-num" min="1" max="24" step="1" value="1" inputmode="numeric" aria-label="시작 프렛 (1~24) 숫자 직접 입력"><button type="button" id="sfPlus" aria-label="시작 프렛 올리기">+</button></div></div>
+          <div class="fld"><span>프렛 수</span><div class="stepper wide" title="보여 줄 프렛 칸 수 (3~24)"><button type="button" id="frMinus" aria-label="프렛 수 줄이기">−</button><input type="number" id="fretsVal" class="step-num" min="3" max="24" step="1" value="5" inputmode="numeric" aria-label="프렛 수 (3~24) 숫자 직접 입력"><button type="button" id="frPlus" aria-label="프렛 수 늘리기">+</button></div></div>
         </div>
         <div class="fld"><span>점 색상</span><div class="sw-row" id="colorRow"></div></div>
         <div class="btn-row"><button type="button" id="btnDup">⧉ 복제</button><button type="button" id="btnDel" class="danger-ghost">✕ 삭제</button></div>
@@ -328,7 +358,7 @@ body.sidebar-open .sb-backdrop{opacity:1;pointer-events:auto}
 
       <div class="sec">
         <div class="sec-title"><span>예시 코드</span><span class="sub" id="presetFor">기타 6현</span></div>
-        <div class="hint">누르면 <b>선택한 코드</b>에 그 운지를 채워요.</div>
+        <div class="hint" id="presetHint">누르면 <b>선택한 코드</b>에 그 운지를 채워요.</div>
         <div class="presets" id="presets"></div>
       </div>
 
@@ -343,7 +373,7 @@ body.sidebar-open .sb-backdrop{opacity:1;pointer-events:auto}
 
       <div class="sec">
         <div class="sec-title"><span>단축키</span></div>
-        <div class="keys"><span><kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기</span><span><kbd>Ctrl</kbd>+<kbd>Y</kbd> 다시 실행</span><span><kbd>Del</kbd> 선택한 점 삭제</span><span><kbd>Esc</kbd> 선택 해제</span></div>
+        <div class="keys"><span><kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기</span><span><kbd>Ctrl</kbd>+<kbd>Y</kbd> 다시 실행</span><span><kbd>Ctrl</kbd>+<kbd>C</kbd> 복사</span><span><kbd>Ctrl</kbd>+<kbd>V</kbd> 붙여넣기</span><span><kbd>Ctrl</kbd>+<kbd>A</kbd> 전체 선택</span><span><kbd>Del</kbd> 선택한 점 삭제</span><span><kbd>Esc</kbd> 선택 해제</span></div>
       </div>
     </aside>
   </div>
@@ -457,6 +487,12 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
   </div>
 </div>
 
+<div class="copy-pop" id="imgCopyPop" role="dialog" aria-label="이미지 복사 — 선택 복사 또는 전체 복사" hidden>
+  <div class="copy-pop-title">PNG 이미지로 복사 <span>카톡에 Ctrl+V</span></div>
+  <button type="button" id="imgCopySel" class="primary">선택 복사 <span id="imgCopySelN">0</span>장</button>
+  <button type="button" id="imgCopyAll">전체 복사 <span id="imgCopyAllN">0</span>장</button>
+</div>
+
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -466,6 +502,8 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
    ============================================================ */
 var STORE_KEY = 'chord-diagram-v1';
 var DEFAULT_FRETS = 5;
+var MIN_FRETS = 3, MAX_FRETS = 24, MAX_START_FRET = 24;
+var CD_CLIP_TAG = 'chord-diagram-clipboard-v1:';
 var SYNC_CFG_KEY = 'chord-diagram-sync-v1';
 var SYNC_ROW_ID = 'chord-diagram:library';
 var SYNC_DEBOUNCE_MS = 1500;
@@ -670,7 +708,7 @@ function dictFind(id){
   return null;
 }
 function dictEntryToDiagram(entry, id){
-  var startFret = clamp(entry.startFret || 1, 1, 15);
+  var startFret = clamp(entry.startFret || 1, 1, MAX_START_FRET);
   var frets = entry.frets || DEFAULT_FRETS;
   var pos = [], fingers = [];
   for (var i = 0; i < 6; i++){
@@ -687,7 +725,7 @@ function dictEntryToDiagram(entry, id){
   return { id: id || uid('d'), title: entry.title, pos: pos, fingers: fingers, barres: barres, color: DOT_COLORS[0], startFret: startFret, frets: frets };
 }
 function dictStandardSt(){
-  return { strings: 6, tuning: ['E', 'A', 'D', 'G', 'B', 'E'], showTuning: true, showFingers: true, showMarks: true, bg: 'white', bgColor: '#ffffff', cols: 3 };
+  return { strings: 6, tuning: ['E', 'A', 'D', 'G', 'B', 'E'], showTuning: true, showFingers: true, showMarks: true, bg: 'white', bgColor: '#ffffff', cols: 3, orientation: 'vertical' };
 }
 function dictHaystack(e){
   return [e.title, e.root, e.qualLabel, e.kor, e.formLabel, (e.form === 'open' ? '오픈 기본 open' : '')].join(' ').toLowerCase();
@@ -755,17 +793,22 @@ function ensureGuitarStandard(){
 function applyDictLoad(entryId, mode){
   var e = dictFind(entryId);
   if (!e) return;
+  var cur = selectedDiag();
   pushUndo();
   var switched = ensureGuitarStandard();
-  if (mode === 'add'){
+  if (mode === 'add' || !cur){
     var d = dictEntryToDiagram(e);
     var idx = state.diagrams.findIndex(function(x){ return x.id === state.selectedId; });
     state.diagrams.splice(idx >= 0 ? idx + 1 : state.diagrams.length, 0, d);
-    state.selectedId = d.id; sel = null;
+    var keepNone = !cur;   // 선택 없음 상태에서 예시 코드를 누르면 새 카드 추가 후에도 선택 없음 유지
+    state.selectedId = keepNone ? null : d.id;
+    selectedIds = keepNone ? [] : [d.id];
+    sel = null;
     save(); renderAll(); syncInspector(); updateUndoUI();
-    toast('「' + e.title + '」(' + e.formLabel + ') 코드를 묶음에 추가했어요 — 총 ' + state.diagrams.length + '개');
+    if (keepNone && mode !== 'add') closeDict();
+    toast('「' + e.title + '」(' + e.formLabel + ') 코드를 ' + (keepNone ? '맨 뒤에' : '묶음에') + ' 추가했어요 — 총 ' + state.diagrams.length + '개');
   } else {
-    var dg = selectedDiag(); if (!dg) return;
+    var dg = cur;
     var nd = dictEntryToDiagram(e, dg.id);
     dg.title = nd.title; dg.pos = nd.pos; dg.fingers = nd.fingers; dg.barres = nd.barres; dg.startFret = nd.startFret; dg.frets = nd.frets;
     sel = null;
@@ -791,7 +834,8 @@ function setVal(el, v){ if (el && el.value !== String(v)) el.value = String(v); 
 function isHex6(c){ return typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c); }
 function cloneWork(w){
   return { instrument: w.instrument, strings: w.strings, tuning: w.tuning.slice(), showTuning: w.showTuning, showFingers: w.showFingers,
-    showMarks: w.showMarks, bg: w.bg, bgColor: w.bgColor, cols: w.cols, diagrams: clone(w.diagrams), selectedId: w.selectedId };
+    showMarks: w.showMarks, bg: w.bg, bgColor: w.bgColor, cols: w.cols, orientation: (w.orientation === 'horizontal' ? 'horizontal' : 'vertical'),
+    diagrams: clone(w.diagrams), selectedId: (w.selectedId === null || w.selectedId === undefined) ? null : w.selectedId };
 }
 
 /* ============================================================
@@ -799,6 +843,9 @@ function cloneWork(w){
    ============================================================ */
 var state = null;
 var sel = null;          // { diagId, kind:'dot'|'barre', string?, idx? }
+var selectedIds = [];    // 현재 문서에서 선택된 카드 id들 (다중 선택 — Shift/Ctrl+클릭, Ctrl+A)
+var cardClipboard = null; // 내부 코드표 클립보드 { items: [diagram...], kind: 'selection'|'all' }
+var copyPopOpen = false;  // 📋 이미지 복사 팝오버 열림 여부
 var workDirty = false;   // 현재 작업 내용이 보관함 코드표와 다른지
 var histMap = {};        // 시트별 Undo/Redo 스택
 var lastUndoKey = null, lastUndoTime = 0;
@@ -810,7 +857,7 @@ var suppressClickUntil = 0;
 function baseWorking(inst){
   var p = INSTRUMENTS[inst] || INSTRUMENTS.guitar;
   return { instrument: INSTRUMENTS[inst] ? inst : 'custom', strings: p.strings, tuning: p.tuning.slice(), showTuning: true, showFingers: true, showMarks: true,
-    bg: 'white', bgColor: '#ffffff', cols: 3, diagrams: [], selectedId: null };
+    bg: 'white', bgColor: '#ffffff', cols: 3, orientation: 'vertical', diagrams: [], selectedId: null };
 }
 function blankDiagram(st, opts){
   var d = { id: uid('d'), title: '', pos: [], fingers: [], barres: [], color: DOT_COLORS[0], startFret: 1, frets: DEFAULT_FRETS };
@@ -895,8 +942,8 @@ function defaultState(){
 }
 
 function normalizeDiagram(rd, id, strings){
-  var frets = clamp(Math.round(Number(rd.frets)) || DEFAULT_FRETS, 3, 6);
-  var startFret = clamp(Math.round(Number(rd.startFret)) || 1, 1, 15);
+  var frets = clamp(Math.round(Number(rd.frets)) || DEFAULT_FRETS, MIN_FRETS, MAX_FRETS);
+  var startFret = clamp(Math.round(Number(rd.startFret)) || 1, 1, MAX_START_FRET);
   var pos = [], fingers = [];
   for (var s = 0; s < strings; s++){
     // 예전 데이터의 빈칸(-2 · null · '' · 'none')이나 범위 밖 값은 모두 개방(O, 0)으로 보정 — 안 누른 줄에 빈칸 없음
@@ -944,6 +991,7 @@ function normalizeWorking(obj){
     bg: obj.bg === 'transparent' ? 'transparent' : 'white',
     bgColor: isHex6(obj.bgColor) ? obj.bgColor : '#ffffff',
     cols: clamp(Math.round(Number(obj.cols)) || 3, 1, 4),
+    orientation: obj.orientation === 'horizontal' ? 'horizontal' : 'vertical',
     diagrams: [], selectedId: null };
   var seen = {};
   obj.diagrams.forEach(function(rd, i){
@@ -954,7 +1002,9 @@ function normalizeWorking(obj){
     out.diagrams.push(normalizeDiagram(rd, id, strings));
   });
   if (!out.diagrams.length) return null;
-  out.selectedId = out.diagrams.some(function(d){ return d.id === obj.selectedId; }) ? obj.selectedId : out.diagrams[0].id;
+  if (obj.selectedId === null) out.selectedId = null;
+  else if (out.diagrams.some(function(d){ return d.id === obj.selectedId; })) out.selectedId = obj.selectedId;
+  else out.selectedId = out.diagrams[0].id;
   return out;
 }
 function normalizeSheetRecord(raw){
@@ -1056,7 +1106,8 @@ function sheetToWorking(sheet){
   var cw = cloneWork(sheet);
   for (var k in cw) if (Object.prototype.hasOwnProperty.call(cw, k)) state[k] = cw[k];
   if (!state.diagrams.length) state.diagrams.push(blankDiagram(state));
-  if (!state.diagrams.some(function(d){ return d.id === state.selectedId; })) state.selectedId = state.diagrams[0].id;
+  if (state.selectedId !== null && !state.diagrams.some(function(d){ return d.id === state.selectedId; })) state.selectedId = state.diagrams[0].id;
+  selectedIds = state.selectedId ? [state.selectedId] : [];
 }
 function flushWorking(){
   if (workDirty){ syncCurrentSheet(); workDirty = false; }
@@ -1090,7 +1141,7 @@ function saveNow(){ clearTimeout(saveTimer); doSave(); }
    ============================================================ */
 function workingSnapshot(){
   return JSON.stringify({ instrument: state.instrument, strings: state.strings, tuning: state.tuning, showTuning: state.showTuning,
-    showFingers: state.showFingers, showMarks: state.showMarks, bg: state.bg, bgColor: state.bgColor, cols: state.cols,
+    showFingers: state.showFingers, showMarks: state.showMarks, bg: state.bg, bgColor: state.bgColor, cols: state.cols, orientation: state.orientation,
     diagrams: state.diagrams, selectedId: state.selectedId });
 }
 function restoreWorking(str){
@@ -1242,26 +1293,50 @@ function titleGroupSVG(L, cx, baseY, interactive){
 /* ============================================================
    다이어그램 SVG 렌더링 (편집 미리보기 + 내보내기 공용)
    ============================================================ */
+function fretGapFor(frets, horiz){
+  if (horiz) return frets <= 12 ? GEO.dy : Math.max(16, Math.round(576 / frets));
+  return frets <= 8 ? GEO.dy : Math.max(16, Math.round(384 / frets));
+}
 function diagramMetrics(diag, st){
   var n = st.strings;
+  var horiz = st.orientation === 'horizontal';
   var titleTxt = String(diag.title == null ? '' : diag.title).trim();
   var hasTitle = !!titleTxt;
   var tLayout = hasTitle ? layoutTitle(titleTxt, TITLE_SIZE, TITLE_WEIGHT) : null;
   var labelW = diag.startFret > 1 ? (diag.startFret >= 10 ? 54 : 41) : 0;
-  var gridLeft = GEO.padL + labelW;
-  var gridW = (n - 1) * GEO.dx;
-  var gridRight = gridLeft + gridW;
   var titleH = hasTitle ? Math.round(TITLE_SIZE * TITLE_BLOCK_MUL) + 14 : 0;
   var titleBase = GEO.padT + Math.round(TITLE_SIZE * TITLE_BASE_MUL);
   var gridTop = GEO.padT + titleH + GEO.marksH;
-  var gridBottom = gridTop + diag.frets * GEO.dy;
+  var fx = fretGapFor(diag.frets, horiz);
+  var sx = GEO.dx;
+  var dotR = Math.min(GEO.dotR, Math.max(5, Math.round(fx * 0.42)));
+  var barreH = Math.min(GEO.barreH, Math.max(9, Math.round(fx * 0.55)));
+  var nutT = Math.min(GEO.nutH, Math.max(3, Math.round(fx * 0.22)));
+  var lw = fx >= GEO.dy ? GEO.lw : clamp(round2(fx / 22), 1.2, GEO.lw);
   var showTuning = !!st.showTuning && st.tuning.some(function(t){ return t !== ''; });
-  var tuningH = showTuning ? 30 : 6;
-  var h = gridBottom + tuningH + GEO.padB;
   var titleW = tLayout ? tLayout.width : 0;
-  var w = Math.max(gridRight + GEO.padR, Math.ceil(titleW) + GEO.padL + GEO.padR, 132);
-  return { n: n, hasTitle: hasTitle, tLayout: tLayout, gridLeft: gridLeft, gridW: gridW, gridRight: gridRight, gridTop: gridTop,
-    gridBottom: gridBottom, titleBase: titleBase, titleH: titleH, titleW: titleW, w: w, h: h, showTuning: showTuning, labelW: labelW };
+  var gridLeft, gridW, gridRight, gridBottom, h, w;
+  if (horiz){
+    /* 가로 보기 = 세로 지판을 반시계 90° 회전: 왼쪽=너트/시작 프렛 → 오른쪽=높은 프렛, 위=1번 줄(고음) → 아래=n번 줄(저음) */
+    gridLeft = GEO.padL + GEO.marksH;
+    gridW = diag.frets * fx;
+    gridRight = gridLeft + gridW;
+    gridBottom = gridTop + (n - 1) * sx;
+    h = gridBottom + GEO.padB;
+    var tuneR = showTuning ? 30 : 0;
+    w = Math.max(gridRight + tuneR + GEO.padR, Math.ceil(titleW) + GEO.padL + GEO.padR, 132);
+  } else {
+    gridLeft = GEO.padL + labelW;
+    gridW = (n - 1) * sx;
+    gridRight = gridLeft + gridW;
+    gridBottom = gridTop + diag.frets * fx;
+    var tuningH = showTuning ? 30 : 6;
+    h = gridBottom + tuningH + GEO.padB;
+    w = Math.max(gridRight + GEO.padR, Math.ceil(titleW) + GEO.padL + GEO.padR, 132);
+  }
+  return { n: n, horiz: horiz, hasTitle: hasTitle, tLayout: tLayout, gridLeft: gridLeft, gridW: gridW, gridRight: gridRight, gridTop: gridTop,
+    gridBottom: gridBottom, titleBase: titleBase, titleH: titleH, titleW: titleW, w: w, h: h, showTuning: showTuning, labelW: labelW,
+    fx: fx, sx: sx, dotR: dotR, barreH: barreH, nutT: nutT, lw: lw };
 }
 function diagramFrag(diag, st, opts){
   opts = opts || {};
@@ -1271,6 +1346,13 @@ function diagramFrag(diag, st, opts){
   var t = [];
   var gL = m.gridLeft, gT = m.gridTop, gB = m.gridBottom, gR = m.gridRight;
   var fontAttr = esc(FONT_ATTR);
+  var horiz = m.horiz;
+  var fx = m.fx, sx = m.sx, dotR = m.dotR, barreH = m.barreH, lw = m.lw;
+  function strX(i){ return gL + i * sx; }
+  function strY(i){ return gT + (m.n - 1 - i) * sx; }
+  function fretYp(r){ return gT + (r - 0.5) * fx; }
+  function fretXp(r){ return gL + (r - 0.5) * fx; }
+  var lsc = Math.max(0.6, Math.min(1, dotR / GEO.dotR));
 
   // 제목
   if (m.hasTitle){
@@ -1279,65 +1361,110 @@ function diagramFrag(diag, st, opts){
     }
     t.push(titleGroupSVG(m.tLayout, m.w / 2, m.titleBase, interactive));
   }
-  // 너트 / 위쪽 선
+  // 너트 / 시작 선
   if (diag.startFret === 1){
-    t.push('<rect class="nut" x="' + round2(gL - 2) + '" y="' + round2(gT - GEO.nutH / 2) + '" width="' + round2(m.gridW + 4) + '" height="' + GEO.nutH + '" rx="1.6" fill="' + INK + '"></rect>');
+    if (horiz){
+      t.push('<rect class="nut" x="' + round2(gL - m.nutT / 2) + '" y="' + round2(gT - 2) + '" width="' + m.nutT + '" height="' + round2((gB - gT) + 4) + '" rx="1.6" fill="' + INK + '"></rect>');
+    } else {
+      t.push('<rect class="nut" x="' + round2(gL - 2) + '" y="' + round2(gT - m.nutT / 2) + '" width="' + round2(m.gridW + 4) + '" height="' + m.nutT + '" rx="1.6" fill="' + INK + '"></rect>');
+    }
   } else {
-    t.push('<line class="fret-line top-line" x1="' + gL + '" y1="' + gT + '" x2="' + gR + '" y2="' + gT + '" stroke="' + INK + '" stroke-width="' + GEO.lw + '"></line>');
+    if (horiz){
+      t.push('<line class="fret-line top-line" x1="' + gL + '" y1="' + gT + '" x2="' + gL + '" y2="' + round2(gB) + '" stroke="' + INK + '" stroke-width="' + lw + '"></line>');
+    } else {
+      t.push('<line class="fret-line top-line" x1="' + gL + '" y1="' + gT + '" x2="' + gR + '" y2="' + gT + '" stroke="' + INK + '" stroke-width="' + lw + '"></line>');
+    }
   }
   // 줄
   for (var i = 0; i < m.n; i++){
-    var sx = gL + i * GEO.dx;
-    t.push('<line class="string" data-string-idx="' + i + '" x1="' + sx + '" y1="' + gT + '" x2="' + sx + '" y2="' + gB + '" stroke="' + INK + '" stroke-width="' + GEO.lw + '"></line>');
+    if (horiz){
+      var sy = round2(strY(i));
+      t.push('<line class="string" data-string-idx="' + i + '" x1="' + gL + '" y1="' + sy + '" x2="' + round2(gR) + '" y2="' + sy + '" stroke="' + INK + '" stroke-width="' + lw + '"></line>');
+    } else {
+      var sxv = strX(i);
+      t.push('<line class="string" data-string-idx="' + i + '" x1="' + sxv + '" y1="' + gT + '" x2="' + sxv + '" y2="' + round2(gB) + '" stroke="' + INK + '" stroke-width="' + lw + '"></line>');
+    }
   }
   // 프렛 선
   for (var k = 1; k <= diag.frets; k++){
-    var fy = gT + k * GEO.dy;
-    t.push('<line class="fret-line" data-fret="' + (diag.startFret + k - 1) + '" x1="' + gL + '" y1="' + fy + '" x2="' + gR + '" y2="' + fy + '" stroke="' + INK + '" stroke-width="' + (k === diag.frets ? round2(GEO.lw + 0.6) : GEO.lw) + '"></line>');
+    var fsw = (k === diag.frets ? round2(lw + 0.6) : lw);
+    if (horiz){
+      var fvx = round2(gL + k * fx);
+      t.push('<line class="fret-line" data-fret="' + (diag.startFret + k - 1) + '" x1="' + fvx + '" y1="' + gT + '" x2="' + fvx + '" y2="' + round2(gB) + '" stroke="' + INK + '" stroke-width="' + fsw + '"></line>');
+    } else {
+      var fy = gT + k * fx;
+      t.push('<line class="fret-line" data-fret="' + (diag.startFret + k - 1) + '" x1="' + gL + '" y1="' + fy + '" x2="' + gR + '" y2="' + fy + '" stroke="' + INK + '" stroke-width="' + fsw + '"></line>');
+    }
   }
   // 시작 프렛 라벨 (3fr 등)
   if (diag.startFret > 1){
-    t.push('<text class="fret-num-label" x="' + round2(gL - GEO.dotR - 6) + '" y="' + round2(gT + GEO.dy * 0.5 + 6) + '" text-anchor="end" font-family="' + fontAttr + '" font-size="17" font-weight="800" fill="' + INK + '">' + diag.startFret + 'fr</text>');
+    if (horiz){
+      t.push('<text class="fret-num-label" x="' + round2(gL + fx * 0.5) + '" y="' + round2(gT - 8) + '" text-anchor="middle" font-family="' + fontAttr + '" font-size="17" font-weight="800" fill="' + INK + '">' + diag.startFret + 'fr</text>');
+    } else {
+      t.push('<text class="fret-num-label" x="' + round2(gL - dotR - 6) + '" y="' + round2(gT + fx * 0.5 + 6) + '" text-anchor="end" font-family="' + fontAttr + '" font-size="17" font-weight="800" fill="' + INK + '">' + diag.startFret + 'fr</text>');
+    }
   }
   // 클릭 영역 (교차점)
   if (interactive){
     for (var hi = 0; hi < m.n; hi++){
       for (var r = 1; r <= diag.frets; r++){
-        var hx = gL + hi * GEO.dx, hy = gT + (r - 1) * GEO.dy;
-        t.push('<rect class="hit" data-string="' + hi + '" data-row="' + r + '" x="' + round2(hx - GEO.dx / 2) + '" y="' + hy + '" width="' + GEO.dx + '" height="' + GEO.dy + '" fill="transparent"></rect>');
+        if (horiz){
+          var hx = gL + (r - 1) * fx, hy = strY(hi) - sx / 2;
+          t.push('<rect class="hit" data-string="' + hi + '" data-row="' + r + '" x="' + round2(hx) + '" y="' + round2(hy) + '" width="' + round2(fx) + '" height="' + sx + '" fill="transparent"></rect>');
+        } else {
+          var hx2 = strX(hi), hy2 = gT + (r - 1) * fx;
+          t.push('<rect class="hit" data-string="' + hi + '" data-row="' + r + '" x="' + round2(hx2 - sx / 2) + '" y="' + round2(hy2) + '" width="' + sx + '" height="' + round2(fx) + '" fill="transparent"></rect>');
+        }
       }
     }
   }
-  // 위쪽 O/X 클릭 영역 + 마크
-  var markY = gT - GEO.marksH / 2;
+  // O/X 클릭 영역 + 마크 (가로: 너트 왼쪽 세로 밴드 / 세로: 너트 위 가로 밴드)
+  var markBand = GEO.marksH;
   if (st.showMarks){
     if (interactive){
       for (var ti = 0; ti < m.n; ti++){
-        var tx = gL + ti * GEO.dx;
-        t.push('<rect class="top-hit" data-top-string="' + ti + '" x="' + round2(tx - GEO.dx / 2) + '" y="' + (gT - GEO.marksH) + '" width="' + GEO.dx + '" height="' + GEO.marksH + '" fill="transparent"></rect>');
+        if (horiz){
+          var ty = strY(ti);
+          t.push('<rect class="top-hit" data-top-string="' + ti + '" x="' + round2(gL - markBand) + '" y="' + round2(ty - sx / 2) + '" width="' + markBand + '" height="' + sx + '" fill="transparent"></rect>');
+        } else {
+          var tx = strX(ti);
+          t.push('<rect class="top-hit" data-top-string="' + ti + '" x="' + round2(tx - sx / 2) + '" y="' + round2(gT - markBand) + '" width="' + sx + '" height="' + markBand + '" fill="transparent"></rect>');
+        }
       }
     }
     for (var mi = 0; mi < m.n; mi++){
-      var mp = diag.pos[mi], mx = gL + mi * GEO.dx;
-      var mpPressed = (mp >= 1 && mp <= diag.frets);   // 프렛 점/바레가 있는 줄 — 상단 표시 숨김
+      var mp = diag.pos[mi];
+      var mx = horiz ? (gL - markBand / 2) : strX(mi);
+      var my = horiz ? strY(mi) : (gT - markBand / 2);
+      var mpPressed = (mp >= 1 && mp <= diag.frets);   // 프렛 점/바레가 있는 줄 — O/X 표시 숨김
       if (mp === POS_MUTE){
         var q = 5.6;
-        t.push('<path class="mute-mark" data-top-string="' + mi + '" d="M' + round2(mx - q) + ' ' + round2(markY - q) + ' L' + round2(mx + q) + ' ' + round2(markY + q) + ' M' + round2(mx + q) + ' ' + round2(markY - q) + ' L' + round2(mx - q) + ' ' + round2(markY + q) + '" stroke="' + INK + '" stroke-width="2.6" stroke-linecap="round" fill="none"></path>');
+        t.push('<path class="mute-mark" data-top-string="' + mi + '" d="M' + round2(mx - q) + ' ' + round2(my - q) + ' L' + round2(mx + q) + ' ' + round2(my + q) + ' M' + round2(mx + q) + ' ' + round2(my - q) + ' L' + round2(mx - q) + ' ' + round2(my + q) + '" stroke="' + INK + '" stroke-width="2.6" stroke-linecap="round" fill="none"></path>');
       } else if (!mpPressed){
         // 안 누른 줄은 항상 O(개방) 또는 X(뮤트)만 — 빈칸 없음
-        t.push('<circle class="open-mark" data-top-string="' + mi + '" cx="' + mx + '" cy="' + markY + '" r="7.5" fill="none" stroke="' + INK + '" stroke-width="2.4"></circle>');
+        t.push('<circle class="open-mark" data-top-string="' + mi + '" cx="' + round2(mx) + '" cy="' + round2(my) + '" r="7.5" fill="none" stroke="' + INK + '" stroke-width="2.4"></circle>');
       }
     }
   }
   // 바레
   diag.barres.forEach(function(b, bi){
     if (b.row < 1 || b.row > diag.frets) return;
-    var x1 = gL + b.from * GEO.dx - GEO.dotR, x2 = gL + b.to * GEO.dx + GEO.dotR;
-    var cy = gT + (b.row - 0.5) * GEO.dy;
-    t.push('<rect class="barre" data-barre="' + bi + '" data-from="' + b.from + '" data-to="' + b.to + '" data-row="' + b.row + '" x="' + round2(x1) + '" y="' + round2(cy - GEO.barreH / 2) + '" width="' + round2(x2 - x1) + '" height="' + GEO.barreH + '" rx="' + GEO.barreH / 2 + '" fill="' + color + '"></rect>');
+    var rx1, ry1, rw, rh, lx, ly;
+    if (horiz){
+      var cxb = fretXp(b.row);
+      var topY = strY(b.to) - dotR, botY = strY(b.from) + dotR;
+      rx1 = round2(cxb - barreH / 2); ry1 = round2(topY); rw = barreH; rh = round2(botY - topY);
+      lx = cxb; ly = (topY + botY) / 2;
+    } else {
+      var x1b = gL + b.from * sx - dotR, x2b = gL + b.to * sx + dotR;
+      var cyb = fretYp(b.row);
+      rx1 = round2(x1b); ry1 = round2(cyb - barreH / 2); rw = round2(x2b - x1b); rh = barreH;
+      lx = (x1b + x2b) / 2; ly = cyb;
+    }
+    t.push('<rect class="barre" data-barre="' + bi + '" data-from="' + b.from + '" data-to="' + b.to + '" data-row="' + b.row + '" x="' + rx1 + '" y="' + ry1 + '" width="' + rw + '" height="' + rh + '" rx="' + (barreH / 2) + '" fill="' + color + '"></rect>');
     if (st.showFingers && b.finger){
       var bl = String(b.finger);
-      t.push('<text class="barre-label" x="' + round2((x1 + x2) / 2) + '" y="' + round2(cy + (bl.length > 1 ? 4.5 : 6)) + '" text-anchor="middle" font-family="' + fontAttr + '" font-size="' + (bl.length > 1 ? 13 : 16) + '" font-weight="800" fill="#ffffff" pointer-events="none">' + esc(bl) + '</text>');
+      t.push('<text class="barre-label" x="' + round2(lx) + '" y="' + round2(ly + (bl.length > 1 ? 4.5 : 6) * lsc) + '" text-anchor="middle" font-family="' + fontAttr + '" font-size="' + round2((bl.length > 1 ? 13 : 16) * lsc) + '" font-weight="800" fill="#ffffff" pointer-events="none">' + esc(bl) + '</text>');
     }
   });
   // 점
@@ -1346,12 +1473,13 @@ function diagramFrag(diag, st, opts){
     if (p >= 1 && p <= diag.frets){
       var onBarre = diag.barres.some(function(b){ return p === b.row && di >= b.from && di <= b.to; });
       if (onBarre) continue;
-      var dx = gL + di * GEO.dx, dy = gT + (p - 0.5) * GEO.dy;
-      t.push('<circle class="dot" data-string="' + di + '" data-row="' + p + '" cx="' + dx + '" cy="' + dy + '" r="' + GEO.dotR + '" fill="' + color + '"></circle>');
+      var dcx = horiz ? fretXp(p) : strX(di);
+      var dcy = horiz ? strY(di) : fretYp(p);
+      t.push('<circle class="dot" data-string="' + di + '" data-row="' + p + '" cx="' + round2(dcx) + '" cy="' + round2(dcy) + '" r="' + dotR + '" fill="' + color + '"></circle>');
       var f = diag.fingers[di];
       if (st.showFingers && f){
         var fl = String(f);
-        t.push('<text class="dot-label" x="' + dx + '" y="' + round2(dy + (fl.length > 1 ? 4.5 : 6)) + '" text-anchor="middle" font-family="' + fontAttr + '" font-size="' + (fl.length > 1 ? 13 : 16) + '" font-weight="800" fill="#ffffff" pointer-events="none">' + esc(fl) + '</text>');
+        t.push('<text class="dot-label" x="' + round2(dcx) + '" y="' + round2(dcy + (fl.length > 1 ? 4.5 : 6) * lsc) + '" text-anchor="middle" font-family="' + fontAttr + '" font-size="' + round2((fl.length > 1 ? 13 : 16) * lsc) + '" font-weight="800" fill="#ffffff" pointer-events="none">' + esc(fl) + '</text>');
       }
     }
   }
@@ -1360,30 +1488,45 @@ function diagramFrag(diag, st, opts){
     if (sel.kind === 'dot'){
       var sp = diag.pos[sel.string];
       if (sp >= 1 && sp <= diag.frets){
-        t.push('<circle class="sel-ring" cx="' + (gL + sel.string * GEO.dx) + '" cy="' + (gT + (sp - 0.5) * GEO.dy) + '" r="' + (GEO.dotR + 4) + '"></circle>');
+        var scx = horiz ? fretXp(sp) : strX(sel.string);
+        var scy = horiz ? strY(sel.string) : fretYp(sp);
+        t.push('<circle class="sel-ring" cx="' + round2(scx) + '" cy="' + round2(scy) + '" r="' + (dotR + 4) + '"></circle>');
       }
     } else if (sel.kind === 'barre'){
       var sb = diag.barres[sel.idx];
       if (sb){
-        var bx1 = gL + sb.from * GEO.dx - GEO.dotR - 4, bx2 = gL + sb.to * GEO.dx + GEO.dotR + 4;
-        var bcy = gT + (sb.row - 0.5) * GEO.dy;
-        t.push('<rect class="sel-ring" x="' + round2(bx1) + '" y="' + round2(bcy - GEO.barreH / 2 - 4) + '" width="' + round2(bx2 - bx1) + '" height="' + (GEO.barreH + 8) + '" rx="' + (GEO.barreH / 2 + 4) + '"></rect>');
+        if (horiz){
+          var scxb = fretXp(sb.row);
+          var stop = strY(sb.to) - dotR - 4, sbot = strY(sb.from) + dotR + 4;
+          t.push('<rect class="sel-ring" x="' + round2(scxb - barreH / 2 - 4) + '" y="' + round2(stop) + '" width="' + (barreH + 8) + '" height="' + round2(sbot - stop) + '" rx="' + (barreH / 2 + 4) + '"></rect>');
+        } else {
+          var bx1 = gL + sb.from * sx - dotR - 4, bx2 = gL + sb.to * sx + dotR + 4;
+          var bcy = fretYp(sb.row);
+          t.push('<rect class="sel-ring" x="' + round2(bx1) + '" y="' + round2(bcy - barreH / 2 - 4) + '" width="' + round2(bx2 - bx1) + '" height="' + (barreH + 8) + '" rx="' + (barreH / 2 + 4) + '"></rect>');
+        }
       }
     }
   }
-  // 튜닝 라벨
+  // 튜닝 라벨 (가로: 지판 오른쪽 끝, 줄 높이에 맞춰)
   if (m.showTuning){
     for (var li = 0; li < m.n; li++){
       var note = String(st.tuning[li] || '');
       if (!note) continue;
-      t.push('<text class="tuning-label" data-string-idx="' + li + '" x="' + (gL + li * GEO.dx) + '" y="' + (gB + 30) + '" text-anchor="middle" font-family="' + fontAttr + '" font-size="15" font-weight="700" fill="' + MUTED + '">' + esc(note) + '</text>');
+      if (horiz){
+        t.push('<text class="tuning-label" data-string-idx="' + li + '" x="' + round2(gR + 14) + '" y="' + round2(strY(li) + 5) + '" text-anchor="start" font-family="' + fontAttr + '" font-size="15" font-weight="700" fill="' + MUTED + '">' + esc(note) + '</text>');
+      } else {
+        t.push('<text class="tuning-label" data-string-idx="' + li + '" x="' + strX(li) + '" y="' + (gB + 30) + '" text-anchor="middle" font-family="' + fontAttr + '" font-size="15" font-weight="700" fill="' + MUTED + '">' + esc(note) + '</text>');
+      }
     }
   }
   return { svg: t.join(''), w: m.w, h: m.h, m: m };
 }
 function diagramSVG(diag, st, interactive){
   var f = diagramFrag(diag, st, { interactive: interactive });
-  return '<svg class="diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + f.w + ' ' + f.h + '" width="' + f.w + '" height="' + f.h + '" data-id="' + esc(diag.id) + '" data-strings="' + st.strings + '" data-frets="' + diag.frets + '" data-start-fret="' + diag.startFret + '" role="img" aria-label="' + esc(diag.title || '코드 운지표') + '" style="max-width:' + Math.round(f.w * 1.15) + 'px">' + f.svg + '</svg>';
+  var horiz = st.orientation === 'horizontal';
+  // 가로 보기: 짧은 지판(8프렛 이하)은 카드 폭에 맞춰 줄여 보여주고, 긴 지판(9~24프렛)은 카드 안 가로 스크롤
+  var style = 'max-width:' + Math.round(f.w * 1.15) + 'px' + (horiz && diag.frets > 8 ? ';min-width:' + Math.round(f.w) + 'px' : '');
+  return '<svg class="diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + f.w + ' ' + f.h + '" width="' + f.w + '" height="' + f.h + '" data-id="' + esc(diag.id) + '" data-strings="' + st.strings + '" data-frets="' + diag.frets + '" data-start-fret="' + diag.startFret + '" data-orient="' + (horiz ? 'horizontal' : 'vertical') + '" role="img" aria-label="' + esc(diag.title || '코드 운지표') + '" style="' + style + '">' + f.svg + '</svg>';
 }
 function buildSheetSVG(diags, st, opts){
   opts = opts || {};
@@ -1413,29 +1556,56 @@ function buildSheetSVG(diags, st, opts){
 /* ============================================================
    화면 렌더링
    ============================================================ */
+function selectedSet(){
+  var o = {};
+  for (var i = 0; i < selectedIds.length; i++) o[selectedIds[i]] = true;
+  return o;
+}
+function syncSelection(){
+  if (!state || !state.diagrams){ selectedIds = []; return; }
+  var valid = {};
+  state.diagrams.forEach(function(d){ valid[d.id] = true; });
+  if (state.selectedId === null || state.selectedId === undefined || !valid[state.selectedId]){
+    state.selectedId = null;
+    selectedIds = [];
+    return;
+  }
+  var seen = {};
+  selectedIds = selectedIds.filter(function(id){ if (!valid[id] || seen[id]) return false; seen[id] = true; return true; });
+  if (selectedIds.indexOf(state.selectedId) < 0) selectedIds.push(state.selectedId);
+}
+function selectedDiagList(){
+  var set = selectedSet();
+  return state.diagrams.filter(function(d){ return !!set[d.id]; });
+}
 function selectedDiag(){
   if (!state || !state.diagrams || !state.diagrams.length) return null;
+  if (state.selectedId === null || state.selectedId === undefined) return null;
   var arr = state.diagrams.filter(function(d){ return d.id === state.selectedId; });
-  return arr.length ? arr[0] : state.diagrams[0];
+  return arr.length ? arr[0] : null;
 }
 function findDiag(id){
   var arr = state.diagrams.filter(function(d){ return d.id === id; });
   return arr.length ? arr[0] : null;
 }
 function renderSheet(){
+  syncSelection();
   var st = state;
   var n = st.diagrams.length;
   var cols = clamp(st.cols || 3, 1, 4);
   cols = Math.min(cols, n);
+  var horiz = st.orientation === 'horizontal';
   var maxH = 0;
   st.diagrams.forEach(function(d){ var m = diagramMetrics(d, st); if (m.h > maxH) maxH = m.h; });
   var sheet = $('sheet');
   sheet.style.setProperty('--cols', cols);
   sheet.style.setProperty('--cell-h', (maxH + 30) + 'px');
+  sheet.classList.toggle('orient-horizontal', horiz);
   var holdBg = st.bg === 'transparent' ? '' : (' style="background:' + (isHex6(st.bgColor) ? st.bgColor : '#ffffff') + '"');
+  var selSet = selectedSet();
   var html = '';
   st.diagrams.forEach(function(d, i){
-    html += '<div class="card' + (d.id === st.selectedId ? ' selected' : '') + (st.bg === 'transparent' ? ' transparent' : '') + '" data-id="' + esc(d.id) + '">'
+    html += '<div class="card' + (selSet[d.id] ? ' selected' : '') + (d.id === st.selectedId ? ' sel-primary' : '') + (horiz ? ' orient-horizontal' : '') + (st.bg === 'transparent' ? ' transparent' : '') + '" data-id="' + esc(d.id) + '">'
       + '<div class="card-top"><span class="card-idx">' + (i + 1) + '</span><div class="card-actions"><button type="button" data-act="dup" title="복제" aria-label="복제">⧉</button><button type="button" data-act="del" title="삭제" aria-label="삭제">✕</button></div></div>'
       + '<div class="diagram-hold"' + holdBg + '>' + diagramSVG(d, st, true) + '</div>'
       + '</div>';
@@ -1443,7 +1613,13 @@ function renderSheet(){
   sheet.innerHTML = html;
 }
 function updateCardSelection(){
-  $$('#sheet .card').forEach(function(c){ c.classList.toggle('selected', c.dataset.id === state.selectedId); });
+  syncSelection();
+  var selSet = selectedSet();
+  $$('#sheet .card').forEach(function(c){
+    var on = !!selSet[c.dataset.id];
+    c.classList.toggle('selected', on);
+    c.classList.toggle('sel-primary', on && c.dataset.id === state.selectedId);
+  });
 }
 function activeInstrumentKey(){
   if (INSTRUMENTS[state.instrument]){
@@ -1478,6 +1654,10 @@ function renderBgControls(){
   $$('#bgSeg button').forEach(function(b){ b.classList.toggle('active', b.dataset.bg === state.bg); });
   setVal($('bgColor'), state.bgColor);
 }
+function renderOrient(){
+  var o = state.orientation === 'horizontal' ? 'horizontal' : 'vertical';
+  $$('#orientSeg button').forEach(function(b){ b.classList.toggle('active', b.dataset.orient === o); });
+}
 function renderPresets(){
   var key = presetListKey();
   var list = PRESETS[key] || [];
@@ -1491,7 +1671,7 @@ function renderColorRow(){
   var d = selectedDiag();
   var row = $('colorRow');
   row.innerHTML = DOT_COLORS.map(function(c, i){
-    return '<button type="button" class="sw' + (d && d.color === c ? ' sel' : '') + '" data-color="' + c + '" style="background:' + c + '" title="' + DOT_COLOR_NAMES[i] + '" aria-label="' + DOT_COLOR_NAMES[i] + '"></button>';
+    return '<button type="button" class="sw' + (d && d.color === c ? ' sel' : '') + '" data-color="' + c + '" style="background:' + c + '" title="' + DOT_COLOR_NAMES[i] + '" aria-label="' + DOT_COLOR_NAMES[i] + '"' + (d ? '' : ' disabled') + '></button>';
   }).join('');
 }
 function stringName(i){
@@ -1528,21 +1708,41 @@ function clearSelIfInvalid(){
   else if (sel.kind === 'barre'){ if (!d.barres[sel.idx]) sel = null; }
 }
 function syncInspector(){
+  syncSelection();
   var d = selectedDiag();
-  if (!d) return;
-  var idx = state.diagrams.indexOf(d);
-  setText('inspCount', (idx + 1) + ' / ' + state.diagrams.length);
+  var noSel = !d;
+  var multi = selectedIds.length > 1;
+  var insp = $('inspector'); if (insp) insp.classList.toggle('no-selection', noSel);
+  var nh = $('noselHint'); if (nh) nh.hidden = !noSel;
+  var mh = $('multiHint');
+  if (mh){
+    mh.hidden = !multi;
+    if (multi) mh.textContent = selectedIds.length + '개 선택됨 — Shift/Ctrl+클릭으로 다중 선택 · Ctrl+C 복사 · 📋 이미지 복사로 합성 PNG · 편집은 대표 카드에 적용';
+  }
   var ti = $('inpTitle');
-  if (ti.value !== d.title) ti.value = d.title;
   var sfEl = $('startFretVal'), frEl = $('fretsVal');
-  if (sfEl && document.activeElement !== sfEl) setVal(sfEl, d.startFret);
-  if (frEl && document.activeElement !== frEl) setVal(frEl, d.frets);
+  if (noSel){
+    setText('inspCount', '선택 없음');
+    if (ti){ setVal(ti, ''); ti.placeholder = '카드를 클릭하면 제목을 편집할 수 있어요'; ti.disabled = true; }
+    if (sfEl){ sfEl.disabled = true; setVal(sfEl, ''); }
+    if (frEl){ frEl.disabled = true; setVal(frEl, ''); }
+  } else {
+    var idx = state.diagrams.indexOf(d);
+    setText('inspCount', multi ? (selectedIds.length + '개 선택') : ((idx + 1) + ' / ' + state.diagrams.length));
+    if (ti){ ti.disabled = false; ti.placeholder = '예: C, Fmaj7, Bm7'; if (ti.value !== d.title) ti.value = d.title; }
+    if (sfEl){ sfEl.disabled = false; if (document.activeElement !== sfEl) setVal(sfEl, d.startFret); }
+    if (frEl){ frEl.disabled = false; if (document.activeElement !== frEl) setVal(frEl, d.frets); }
+  }
+  ['sfMinus', 'sfPlus', 'frMinus', 'frPlus', 'btnDup', 'btnDel'].forEach(function(id){ var b = $(id); if (b) b.disabled = noSel; });
+  var bp = $('btnPngSel'); if (bp){ bp.disabled = noSel; bp.title = noSel ? '선택한 코드가 없어요 — 카드를 먼저 선택하세요' : '선택한 코드 하나만 PNG로 저장'; }
   setText('stringsVal', state.strings);
   setText('colsVal', state.cols);
   renderColorRow();
   var tun = $('inpTuning');
   if (document.activeElement !== tun) setVal(tun, state.tuning.join(' '));
   renderFingerPanel();
+  var ph = $('presetHint');
+  if (ph) ph.innerHTML = noSel ? '선택된 코드표가 없어요 — 누르면 <b>맨 뒤에 새 코드</b>로 추가되고 선택 없음이 유지돼요.' : '누르면 <b>선택한 코드</b>에 그 운지를 채워요.';
   var sh = currentSheet();
   setText('tbSheetTitle', sheetDisplayTitle(sh));
 }
@@ -1551,6 +1751,7 @@ function renderAll(){
   renderInstrumentButtons();
   renderToggles();
   renderBgControls();
+  renderOrient();
   renderPresets();
   renderColorRow();
   renderSheetList();
@@ -1660,9 +1861,54 @@ function setSidebar(open, noSave){
    편집 동작 (현재 코드표)
    ============================================================ */
 function selectDiagram(id){
-  if (!id || state.selectedId === id) return;
+  if (!id) return;
   if (!findDiag(id)) return;
-  state.selectedId = id; sel = null;
+  if (state.selectedId === id && selectedIds.length === 1 && selectedIds[0] === id) return;
+  state.selectedId = id; selectedIds = [id]; sel = null;
+  updateCardSelection(); syncInspector(); save();
+}
+function deselectDiagram(){
+  var changed = (state.selectedId !== null) || (selectedIds.length > 0) || !!sel;
+  state.selectedId = null; selectedIds = []; sel = null;
+  if (!changed) return;
+  updateCardSelection(); syncInspector(); save();
+}
+function toggleSelectCard(id){
+  if (!findDiag(id)) return;
+  var i = selectedIds.indexOf(id);
+  if (i >= 0){
+    selectedIds.splice(i, 1);
+    if (state.selectedId === id) state.selectedId = selectedIds.length ? selectedIds[selectedIds.length - 1] : null;
+  } else {
+    selectedIds.push(id);
+    state.selectedId = id;
+  }
+  // selectedIds는 항상 문서 순서 유지
+  var order = state.diagrams.map(function(d){ return d.id; });
+  selectedIds.sort(function(a, b){ return order.indexOf(a) - order.indexOf(b); });
+  if (!selectedIds.length) state.selectedId = null;
+  sel = null;
+  updateCardSelection(); syncInspector(); save();
+}
+function rangeSelectCard(id){
+  if (!findDiag(id)) return;
+  var ids = state.diagrams.map(function(d){ return d.id; });
+  var to = ids.indexOf(id);
+  var from = state.selectedId ? ids.indexOf(state.selectedId) : -1;
+  if (from < 0){ state.selectedId = id; selectedIds = [id]; }
+  else {
+    var a = Math.min(from, to), b = Math.max(from, to);
+    selectedIds = ids.slice(a, b + 1);
+    state.selectedId = id;
+  }
+  sel = null;
+  updateCardSelection(); syncInspector(); save();
+}
+function selectAllCards(){
+  if (!state.diagrams.length) return;
+  selectedIds = state.diagrams.map(function(d){ return d.id; });
+  state.selectedId = selectedIds[selectedIds.length - 1];
+  sel = null;
   updateCardSelection(); syncInspector(); save();
 }
 function addDiagram(){
@@ -1670,7 +1916,7 @@ function addDiagram(){
   var d = blankDiagram(state);
   var idx = state.diagrams.findIndex(function(x){ return x.id === state.selectedId; });
   state.diagrams.splice(idx >= 0 ? idx + 1 : state.diagrams.length, 0, d);
-  state.selectedId = d.id; sel = null;
+  state.selectedId = d.id; selectedIds = [d.id]; sel = null;
   save(); renderSheet(); syncInspector(); updateUndoUI();
   var card = $('#sheet .card.selected');
   if (card && card.scrollIntoView) { try { card.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
@@ -1682,7 +1928,7 @@ function duplicateDiagram(id){
   var copy = clone(src); copy.id = uid('d');
   var idx = state.diagrams.indexOf(src);
   state.diagrams.splice(idx + 1, 0, copy);
-  state.selectedId = copy.id; sel = null;
+  state.selectedId = copy.id; selectedIds = [copy.id]; sel = null;
   save(); renderSheet(); syncInspector(); updateUndoUI();
   toast('코드를 복제했어요');
 }
@@ -1700,6 +1946,8 @@ function deleteDiagram(id){
   }
   state.diagrams.splice(idx, 1);
   if (state.selectedId === id) state.selectedId = state.diagrams[Math.min(idx, state.diagrams.length - 1)].id;
+  selectedIds = selectedIds.filter(function(x){ return x !== id; });
+  if (state.selectedId && selectedIds.indexOf(state.selectedId) < 0) selectedIds.push(state.selectedId);
   sel = null;
   save(); renderSheet(); syncInspector(); updateUndoUI();
   toast('코드를 삭제했어요 — Ctrl+Z로 되돌릴 수 있어요');
@@ -1807,7 +2055,7 @@ function deleteSelectedItem(){
 }
 function changeStartFret(delta){
   var d = selectedDiag(); if (!d) return;
-  var nf = clamp(d.startFret + delta, 1, 15);
+  var nf = clamp(d.startFret + delta, 1, MAX_START_FRET);
   if (nf === d.startFret) return;
   setStartFretValue(nf);
 }
@@ -1815,7 +2063,7 @@ function setStartFretValue(n){
   var d = selectedDiag(); if (!d) return;
   n = Math.round(Number(n));
   if (!isFinite(n)) return;
-  n = clamp(n, 1, 15);
+  n = clamp(n, 1, MAX_START_FRET);
   if (n === d.startFret){ syncInspector(); return; }
   pushUndo('sf:' + d.id);
   d.startFret = n;
@@ -1823,7 +2071,7 @@ function setStartFretValue(n){
 }
 function changeFrets(delta){
   var d = selectedDiag(); if (!d) return;
-  var nf = clamp(d.frets + delta, 3, 6);
+  var nf = clamp(d.frets + delta, MIN_FRETS, MAX_FRETS);
   if (nf === d.frets) return;
   setFretsValue(nf);
 }
@@ -1831,7 +2079,7 @@ function setFretsValue(n){
   var d = selectedDiag(); if (!d) return;
   n = Math.round(Number(n));
   if (!isFinite(n)) return;
-  n = clamp(n, 3, 6);
+  n = clamp(n, MIN_FRETS, MAX_FRETS);
   if (n === d.frets){ syncInspector(); return; }
   pushUndo('fr:' + d.id);
   var old = d.frets;
@@ -1924,13 +2172,31 @@ function changeCols(delta){
   state.cols = nc;
   save(); renderSheet(); syncInspector(); updateUndoUI();
 }
+function setOrientation(o){
+  if (o !== 'vertical' && o !== 'horizontal') return;
+  if (state.orientation === o) return;
+  pushUndo('orient');
+  state.orientation = o;
+  save(); renderSheet(); renderOrient(); syncInspector(); updateUndoUI();
+  toast(o === 'horizontal' ? '가로 보기로 바꿨어요 — 위가 1번 줄(고음 e), 왼쪽이 너트예요' : '세로 보기로 바꿨어요');
+}
 function applyPreset(title){
   var key = presetListKey();
   var list = PRESETS[key] || [];
   var pre = null;
   for (var i = 0; i < list.length; i++) if (list[i].title === title) pre = list[i];
   if (!pre) return;
-  var d = selectedDiag(); if (!d) return;
+  var d = selectedDiag();
+  if (!d){
+    // 선택된 코드표가 없으면 맨 뒤에 새 카드로 추가하고, 선택 없음 상태를 그대로 유지한다
+    pushUndo();
+    var fresh = diagramFromPreset(state, pre);
+    state.diagrams.push(fresh);
+    state.selectedId = null; selectedIds = []; sel = null;
+    save(); renderSheet(); syncInspector(); updateUndoUI();
+    toast('「' + pre.title + '」 코드를 맨 뒤에 추가했어요 — 선택 없음 유지 (' + state.diagrams.length + '개)');
+    return;
+  }
   var nd = diagramFromPreset(state, pre, d.id);
   pushUndo();
   d.title = nd.title; d.pos = nd.pos; d.fingers = nd.fingers; d.barres = nd.barres; d.startFret = nd.startFret; d.frets = nd.frets;
@@ -1963,7 +2229,7 @@ function makeBlankSheet(name, folderId){
   // 지금 악기·설정 그대로 빈 코드표 생성
   w.instrument = state.instrument; w.strings = state.strings; w.tuning = state.tuning.slice();
   w.showTuning = state.showTuning; w.showFingers = state.showFingers; w.showMarks = state.showMarks;
-  w.bg = state.bg; w.bgColor = state.bgColor; w.cols = state.cols;
+  w.bg = state.bg; w.bgColor = state.bgColor; w.cols = state.cols; w.orientation = state.orientation === 'horizontal' ? 'horizontal' : 'vertical';
   var d = blankDiagram(w); w.diagrams = [d]; w.selectedId = d.id;
   return sheetMetaFromWorking(w, { name: name || '', folderId: folderId || '', favorite: false, createdAt: now, updatedAt: now });
 }
@@ -2236,7 +2502,9 @@ async function saveBlob(blob, name, pickerTypes, okMsg){
 }
 async function exportPNG(mode){
   try {
-    var diags = mode === 'single' ? [selectedDiag()] : state.diagrams;
+    var one = selectedDiag();
+    if (mode === 'single' && !one){ toast('선택한 코드가 없어요 — 카드를 먼저 선택하세요', 'warn'); return; }
+    var diags = mode === 'single' ? [one] : state.diagrams;
     var sh = buildSheetSVG(diags, state);
     var blob = await rasterizeToBlob(sh.svg, sh.w, sh.h, EXPORT_SCALE, sheetBackground());
     await saveBlob(blob, exportName(mode, 'png'), [{ description: 'PNG 이미지', accept: { 'image/png': ['.png'] } }]);
@@ -2246,7 +2514,9 @@ async function exportPNG(mode){
 }
 async function exportSVG(mode){
   try {
-    var diags = mode === 'single' ? [selectedDiag()] : state.diagrams;
+    var one = selectedDiag();
+    if (mode === 'single' && !one){ toast('선택한 코드가 없어요 — 카드를 먼저 선택하세요', 'warn'); return; }
+    var diags = mode === 'single' ? [one] : state.diagrams;
     var sh = buildSheetSVG(diags, state);
     var src = '<?xml version="1.0" encoding="UTF-8"?>\n' + sh.svg;
     var blob = new Blob([src], { type: 'image/svg+xml;charset=utf-8' });
@@ -2255,16 +2525,143 @@ async function exportSVG(mode){
     toast('SVG를 만들지 못했어요: ' + ((err && err.message) || err), 'warn');
   }
 }
-async function copyImage(){
+/* 📋 이미지 복사: 시스템 클립보드에 PNG(image/png)로 복사 — 카톡 PC에 Ctrl+V로 바로 붙여넣기.
+   scope 'selected' = 선택된 카드(1장이면 그 1장, 여러 장이면 선택된 N장만 순서대로 합성)
+   scope 'all'      = 현재 묶음 전체 N장 합성 (선택 없음 상태에서도 동작) */
+async function copyImage(scope){
+  scope = scope || 'selected';
+  var selList = selectedDiagList();
+  var diags, count, label;
+  if (scope === 'all'){ diags = state.diagrams.slice(); count = diags.length; label = '전체'; }
+  else { diags = selList; count = diags.length; label = '선택'; }
+  closeCopyPopover();
+  if (!count || !diags.length){
+    toast(scope === 'all' ? '복사할 코드표가 없어요' : '선택된 코드가 없어요 — 카드를 선택하거나 「전체 복사」를 눌러 주세요', 'warn');
+    return false;
+  }
   try {
     if (!navigator.clipboard || typeof navigator.clipboard.write !== 'function' || typeof window.ClipboardItem === 'undefined') throw new Error('unsupported');
-    var sh = buildSheetSVG(state.diagrams, state);
+    var sh = buildSheetSVG(diags, state);
     var blob = await rasterizeToBlob(sh.svg, sh.w, sh.h, EXPORT_SCALE, sheetBackground());
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-    toast('이미지를 복사했어요 — 카톡 채팅창에 Ctrl+V로 붙여넣으세요', null, 3200);
+    toast(label + ' ' + count + '장 이미지 복사됨 (카톡 Ctrl+V)', null, 3200);
+    return true;
   } catch (err){
     toast('이 브라우저에서는 이미지 복사가 막혀 있어요 — 「PNG 저장」을 이용해 주세요', 'warn', 3600);
+    return false;
   }
+}
+function openCopyPopover(){
+  var pop = $('imgCopyPop'); if (!pop) return;
+  syncSelection();
+  var selN = selectedIds.length, allN = state.diagrams.length;
+  setText('imgCopySelN', selN);
+  setText('imgCopyAllN', allN);
+  var bs = $('imgCopySel'), ba = $('imgCopyAll');
+  if (bs) bs.disabled = selN < 1;
+  if (ba) ba.disabled = allN < 1;
+  pop.hidden = false;
+  copyPopOpen = true;
+  var btn = $('btnCopy');
+  if (btn) btn.setAttribute('aria-expanded', 'true');
+  // 버튼 바로 아래(공간이 부족하면 위)에 화면 안에 들어오게 배치
+  if (btn){
+    var r = btn.getBoundingClientRect();
+    var pr = pop.getBoundingClientRect();
+    var left = clamp(r.left, 8, Math.max(8, window.innerWidth - pr.width - 8));
+    var top = r.bottom + 6;
+    if (top + pr.height > window.innerHeight - 8) top = Math.max(8, r.top - pr.height - 6);
+    pop.style.left = Math.round(left) + 'px';
+    pop.style.top = Math.round(top) + 'px';
+  }
+}
+function closeCopyPopover(){
+  var pop = $('imgCopyPop'); if (!pop) return;
+  pop.hidden = true;
+  copyPopOpen = false;
+  var btn = $('btnCopy'); if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+function toggleCopyPopover(){
+  if (copyPopOpen) closeCopyPopover(); else openCopyPopover();
+}
+
+/* ============================================================
+   코드표 복사 · 붙여넣기 (내부 클립보드 + 시스템 클립보드 JSON 태그)
+   - Ctrl+C: 선택된 카드(1장 이상, 문서 순서) 깊은 복사
+   - Ctrl+V: 클립보드 항목을 새 ID로 순서대로 삽입 (선택 있으면 마지막 선택 카드 뒤, 없으면 맨 뒤)
+   - 전체 복사/전체 붙여넣기: 현재 묶음의 모든 카드를 통째로 복사/삽입 (다른 묶음·문서로 이동해 붙여넣기)
+   ============================================================ */
+function writeSystemClipJson(kind){
+  try {
+    if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') return;
+    var payload = { app: 'chord-diagram-studio', v: 1, kind: kind, orientation: state.orientation === 'horizontal' ? 'horizontal' : 'vertical', diagrams: state.diagrams };
+    var txt = CD_CLIP_TAG + JSON.stringify(payload);
+    var pr = navigator.clipboard.writeText(txt);
+    if (pr && typeof pr.catch === 'function') pr.catch(function(){});
+  } catch (e){}
+}
+function copySelectedCards(){
+  syncSelection();
+  var list = selectedDiagList();
+  if (!list.length){ toast('복사할 코드를 먼저 선택하세요', 'warn'); return false; }
+  cardClipboard = { kind: 'selection', items: clone(list), fromDel: 0 };
+  writeSystemClipJson('selection');
+  toast(list.length === 1 ? '코드표 복사됨' : ('코드표 ' + list.length + '개 복사됨'));
+  return true;
+}
+function copyAllCards(){
+  if (!state.diagrams.length){ toast('복사할 코드표가 없어요', 'warn'); return false; }
+  cardClipboard = { kind: 'all', items: clone(state.diagrams) };
+  writeSystemClipJson('all');
+  toast('전체 ' + state.diagrams.length + '개 복사됨');
+  return true;
+}
+function insertClipboardItems(items, opts){
+  opts = opts || {};
+  if (!items || !items.length) return false;
+  syncSelection();
+  pushUndo();
+  var anchorIdx = state.diagrams.findIndex(function(x){ return x.id === state.selectedId; });
+  var at = anchorIdx >= 0 ? anchorIdx + 1 : state.diagrams.length;
+  var copies = items.map(function(it){
+    var nd = normalizeDiagram(clone(it), uid('d'), state.strings);
+    nd.color = isHex6(nd.color) ? nd.color : DOT_COLORS[0];
+    return nd;
+  });
+  var args = [at, 0].concat(copies);
+  Array.prototype.splice.apply(state.diagrams, args);
+  var newIds = copies.map(function(c){ return c.id; });
+  state.selectedId = newIds[newIds.length - 1];
+  selectedIds = newIds;
+  sel = null;
+  save(); renderSheet(); syncInspector(); updateUndoUI();
+  if (typeof scheduleSyncPush === 'function' && !syncApplying) scheduleSyncPush();
+  toast(copies.length === 1 ? '코드표 붙여넣기됨' : ('코드표 ' + copies.length + '개 붙여넣기됨'));
+  var card = $('#sheet .card.sel-primary');
+  if (card && card.scrollIntoView) { try { card.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+  return true;
+}
+function pasteCards(){
+  if (cardClipboard && cardClipboard.items && cardClipboard.items.length){
+    return insertClipboardItems(cardClipboard.items);
+  }
+  // 내부 클립보드가 비어 있으면 시스템 클립보드의 JSON 태그를 시도 (권한 거부 시 조용히 실패)
+  trySystemClipboardRead().then(function(items){
+    if (items && items.length){ cardClipboard = { kind: 'system', items: clone(items) }; insertClipboardItems(items); }
+    else toast('복사한 코드표가 없어요 — 카드를 선택하고 복사(Ctrl+C)를 먼저 눌러 주세요', 'warn');
+  });
+  return false;
+}
+function trySystemClipboardRead(){
+  try {
+    if (!navigator.clipboard || typeof navigator.clipboard.readText !== 'function') return Promise.resolve(null);
+    return Promise.resolve(navigator.clipboard.readText()).then(function(txt){
+      if (!txt || txt.indexOf(CD_CLIP_TAG) !== 0) return null;
+      var obj = JSON.parse(txt.slice(CD_CLIP_TAG.length));
+      if (obj && Array.isArray(obj.diagrams) && obj.diagrams.length) return obj.diagrams;
+      return null;
+    }).catch(function(){ return null; });
+  } catch (e){ return Promise.resolve(null); }
 }
 
 /* ============================================================
@@ -2375,10 +2772,19 @@ function showDragBarre(dg){
     el.setAttribute('fill', '#4f46e5'); el.setAttribute('opacity', '0.35'); el.setAttribute('pointer-events', 'none');
     svg.appendChild(el);
   }
-  var x1 = m.gridLeft + dg.min * GEO.dx - GEO.dotR, x2 = m.gridLeft + dg.max * GEO.dx + GEO.dotR;
-  var cy = m.gridTop + (dg.row - 0.5) * GEO.dy;
-  el.setAttribute('x', x1); el.setAttribute('y', round2(cy - GEO.barreH / 2));
-  el.setAttribute('width', x2 - x1); el.setAttribute('height', GEO.barreH);
+  el.setAttribute('rx', m.barreH / 2);
+  if (m.horiz){
+    var cxb = m.gridLeft + (dg.row - 0.5) * m.fx;
+    var topY = m.gridTop + (m.n - 1 - dg.max) * m.sx - m.dotR;
+    var botY = m.gridTop + (m.n - 1 - dg.min) * m.sx + m.dotR;
+    el.setAttribute('x', round2(cxb - m.barreH / 2)); el.setAttribute('y', round2(topY));
+    el.setAttribute('width', m.barreH); el.setAttribute('height', round2(botY - topY));
+  } else {
+    var x1 = m.gridLeft + dg.min * m.sx - m.dotR, x2 = m.gridLeft + dg.max * m.sx + m.dotR;
+    var cy = m.gridTop + (dg.row - 0.5) * m.fx;
+    el.setAttribute('x', x1); el.setAttribute('y', round2(cy - m.barreH / 2));
+    el.setAttribute('width', x2 - x1); el.setAttribute('height', m.barreH);
+  }
 }
 function removeDragBarre(){
   var el = document.querySelector('#dragBarre');
@@ -2409,9 +2815,16 @@ function bindSheetEvents(){
         if (svg && d){
           var m = diagramMetrics(d, state);
           var pt = svgPointFor(svg, e.clientX, e.clientY);
-          var raw = (pt.x - m.gridLeft) / GEO.dx;
-          var idx = Math.round(raw);
-          if (raw > -0.55 && raw < m.n - 0.45 && idx >= 0 && idx < m.n) s = idx;
+          if (m.horiz){
+            var rawY = (pt.y - m.gridTop) / m.sx;
+            var idxH = (m.n - 1) - Math.round(rawY);
+            var fr = rawY - Math.round(rawY);
+            if (Math.abs(fr) < 0.55 && idxH >= 0 && idxH < m.n) s = idxH;
+          } else {
+            var raw = (pt.x - m.gridLeft) / m.sx;
+            var idx = Math.round(raw);
+            if (raw > -0.55 && raw < m.n - 0.45 && idx >= 0 && idx < m.n) s = idx;
+          }
         }
       }
     }
@@ -2444,8 +2857,12 @@ function bindSheetEvents(){
     var card = e.target.closest('.card');
     if (!card) return;
     var id = card.dataset.id;
-    if (state.selectedId !== id){
-      state.selectedId = id; sel = null;
+    // Ctrl/Cmd+클릭 = 개별 다중 선택 토글, Shift+클릭 = 마지막 선택 ~ 클릭 범위 선택
+    if (e.ctrlKey || e.metaKey){ toggleSelectCard(id); return; }
+    if (e.shiftKey){ rangeSelectCard(id); return; }
+    var set = selectedSet();
+    if (selectedIds.length !== 1 || state.selectedId !== id || !set[id]){
+      state.selectedId = id; selectedIds = [id]; sel = null;
       updateCardSelection(); syncInspector(); save();
     }
     var top = e.target.closest('[data-top-string]');
@@ -2454,6 +2871,13 @@ function bindSheetEvents(){
     if (bar){ removeBarre(id, parseInt(bar.dataset.barre, 10)); return; }
     var cell = e.target.closest('[data-string][data-row]');
     if (cell){ toggleDot(id, parseInt(cell.dataset.string, 10), parseInt(cell.dataset.row, 10)); return; }
+  });
+  // 작업대 빈 공간(허공) 클릭 → 전체 선택 해제 (선택된 코드표 없음 상태)
+  var sheetWrap = $('sheetWrap');
+  if (sheetWrap) sheetWrap.addEventListener('click', function(e){
+    if (e.target.closest('.card')) return;
+    if (e.target.closest('button, input, select, textarea, a, label')) return;
+    deselectDiagram();
   });
   sheet.addEventListener('dblclick', function(e){
     var t = e.target.closest('[data-title-hit]');
@@ -2510,11 +2934,20 @@ function bindEvents(){
   $('btnRedo').addEventListener('click', redo);
   $('btnAdd').addEventListener('click', addDiagram);
   $('btnClear').addEventListener('click', clearAll);
+  $('btnCardCopy').addEventListener('click', function(){ copySelectedCards(); });
+  $('btnCardPaste').addEventListener('click', function(){ pasteCards(); });
+  $('btnCardsCopyAll').addEventListener('click', function(){ copyAllCards(); });
+  $('btnCardsPasteAll').addEventListener('click', function(){ pasteCards(); });
 
   // 리본: 악기
   $('instSeg').addEventListener('click', function(e){
     var b = e.target.closest('button[data-inst]'); if (!b) return;
     setInstrument(b.dataset.inst);
+  });
+  // 리본: 방향 (세로 | 가로)
+  $('orientSeg').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-orient]'); if (!b) return;
+    setOrientation(b.dataset.orient);
   });
   $('strMinus').addEventListener('click', function(){ changeStrings(-1); });
   $('strPlus').addEventListener('click', function(){ changeStrings(1); });
@@ -2551,7 +2984,17 @@ function bindEvents(){
   // 내보내기
   $('btnPngAll').addEventListener('click', function(){ exportPNG('all'); });
   $('btnPngSel').addEventListener('click', function(){ exportPNG('single'); });
-  $('btnCopy').addEventListener('click', copyImage);
+  $('btnCopy').addEventListener('click', function(e){ e.stopPropagation(); toggleCopyPopover(); });
+  $('imgCopySel').addEventListener('click', function(e){ e.stopPropagation(); copyImage('selected'); });
+  $('imgCopyAll').addEventListener('click', function(e){ e.stopPropagation(); copyImage('all'); });
+  $('imgCopyPop').addEventListener('click', function(e){ e.stopPropagation(); });
+  document.addEventListener('click', function(e){
+    if (!copyPopOpen) return;
+    var pop = $('imgCopyPop'), btn = $('btnCopy');
+    if (pop && pop.contains(e.target)) return;
+    if (btn && btn.contains(e.target)) return;
+    closeCopyPopover();
+  });
   $('btnSvg').addEventListener('click', function(){ exportSVG('all'); });
 
   // 인스펙터
@@ -2668,8 +3111,9 @@ function bindEvents(){
   // 키보드 단축키
   document.addEventListener('keydown', function(e){
     var tgt = e.target;
-    var isField = !!(tgt && (tgt.tagName === 'INPUT' || tgt.tagName === 'TEXTAREA'));
+    var isField = !!(tgt && (tgt.tagName === 'INPUT' || tgt.tagName === 'TEXTAREA' || tgt.tagName === 'SELECT' || tgt.isContentEditable));
     if (e.key === 'Escape'){
+      if (copyPopOpen){ closeCopyPopover(); return; }
       if ($('confirmWrap').classList.contains('open')){ closeConfirm(false); return; }
       if ($('promptWrap').classList.contains('open')){ closePrompt(null); return; }
       if ($('dictWrap').classList.contains('open')){ closeDict(); return; }
@@ -2689,6 +3133,17 @@ function bindEvents(){
       if (k === 'y'){
         if (tgt && tgt.id === 'titleEditor') return;
         e.preventDefault(); redo(); return;
+      }
+      // 입력칸/편집 가능 요소 포커스 중에는 브라우저 기본 텍스트 복사·붙여넣기 유지
+      var modalOpen = ['confirmWrap', 'promptWrap', 'dictWrap', 'syncWrap'].some(function(id){ var w = $(id); return w && w.classList.contains('open'); });
+      if (k === 'c' && !isField && !modalOpen){
+        e.preventDefault(); copySelectedCards(); return;
+      }
+      if (k === 'v' && !isField && !modalOpen){
+        e.preventDefault(); pasteCards(); return;
+      }
+      if (k === 'a' && !isField && !modalOpen){
+        e.preventDefault(); selectAllCards(); return;
       }
     }
     if ((e.key === 'Delete' || e.key === 'Backspace') && !isField && sel){
@@ -2867,7 +3322,8 @@ function applySyncDoc(doc){
     if (Number(doc.libUpdatedAt) > (Number(state.libUpdatedAt) || 0)) state.libUpdatedAt = Number(doc.libUpdatedAt);
     if (!state.sheets.some(function(s){ return s.id === state.currentSheetId; })) state.currentSheetId = state.sheets[0].id;
     sheetToWorking(currentSheet());
-    if (!state.diagrams.some(function(d){ return d.id === state.selectedId; })) state.selectedId = state.diagrams[0].id;
+    if (state.selectedId !== null && !state.diagrams.some(function(d){ return d.id === state.selectedId; })) state.selectedId = state.diagrams[0].id;
+    selectedIds = state.selectedId ? [state.selectedId] : [];
     if (state.activeFolder !== 'all' && state.activeFolder !== 'fav' && state.activeFolder !== 'none' && !state.folders.some(function(f){ return f.id === state.activeFolder; })) state.activeFolder = 'all';
     sel = null; workDirty = false;
     lastLibSig = libSignature();
@@ -3102,7 +3558,14 @@ function init(){
 }
 
 window.ChordDiagram = {
-  getState: function(){ return JSON.parse(JSON.stringify(state)); },
+  getState: function(){ var o = JSON.parse(JSON.stringify(state)); o.selectedIds = selectedIds.slice(); o.clipboardCount = cardClipboard && cardClipboard.items ? cardClipboard.items.length : 0; return o; },
+  buildSheetSVGFor: function(diags){ return buildSheetSVG(diags, state); },
+  getSelectedIds: function(){ return selectedIds.slice(); },
+  copySelectedCards: function(){ return copySelectedCards(); },
+  pasteCards: function(){ return pasteCards(); },
+  copyAllCards: function(){ return copyAllCards(); },
+  setOrientation: setOrientation,
+  copyImage: copyImage,
   buildSheetSVG: function(mode){ var diags = mode === 'single' ? [selectedDiag()] : state.diagrams; return buildSheetSVG(diags, state); },
   rasterizeToBlob: rasterizeToBlob,
   layoutTitle: layoutTitle,
