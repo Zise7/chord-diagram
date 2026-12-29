@@ -573,7 +573,8 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
 var STORE_KEY = 'chord-diagram-v1';
 var DEFAULT_FRETS = 5;
 var MIN_FRETS = 3, MAX_FRETS = 24, MAX_START_FRET = 24;
-var CD_CLIP_TAG = 'chord-diagram-clipboard-v1:';
+var CD_CLIP_TAG = 'chord-diagram-clipboard-v1:';   // 구버전 호환 — 시스템 클립보드에 남은 JSON 텍스트를 읽을 때만 인식(이제 다시는 쓰지 않는다)
+var CLIP_INTERNAL_KEY = 'chord-diagram-internal-clipboard-v1'; // 앱 내부 코드표 클립보드(localStorage) — Ctrl+C/V 복사용. 시스템 클립보드에는 image/png만 쓴다.
 var SYNC_CFG_KEY = 'chord-diagram-sync-v1';
 var VIEW_PREF_KEY = 'chord-diagram-view-prefs-v1';   // 이 기기 로컬 보기 설정(orientation · cols)
 var SYNC_ROW_ID = 'chord-diagram:library';
@@ -3109,6 +3110,17 @@ async function exportSVG(mode){
     toast('SVG를 만들지 못했어요: ' + ((err && err.message) || err), 'warn');
   }
 }
+/* 코드표 이미지를 시스템 클립보드에 쓸 PNG(image/png) Blob으로 만든다.
+   화면 방향과 무관하게 항상 가로(horizontal) 합성 — 📋 이미지 복사와 Ctrl+C·복사 버튼이 같은 함수를 쓴다. */
+function cardImageBlob(diags){
+  var sh = buildSheetSVG(diags, exportState(state));
+  return rasterizeToBlob(sh.svg, sh.w, sh.h, EXPORT_SCALE, sheetBackground());
+}
+async function writeImageBlobToClipboard(blob){
+  if (!navigator.clipboard || typeof navigator.clipboard.write !== 'function' || typeof window.ClipboardItem === 'undefined') throw new Error('unsupported');
+  // ★ 시스템 클립보드에는 image/png 하나만 쓴다 — text/plain·text/html을 함께 쓰면 카톡·메모장 등이 이미지 대신 텍스트를 먼저 붙여넣는다.
+  await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+}
 /* 📋 이미지 복사: 시스템 클립보드에 PNG(image/png)로 복사 — 카톡 PC에 Ctrl+V로 바로 붙여넣기.
    scope 'selected' = 선택된 카드(1장이면 그 1장, 여러 장이면 선택된 N장만 순서대로 합성)
    scope 'all'      = 현재 묶음 전체 N장 합성 (선택 없음 상태에서도 동작) */
@@ -3124,10 +3136,8 @@ async function copyImage(scope){
     return false;
   }
   try {
-    if (!navigator.clipboard || typeof navigator.clipboard.write !== 'function' || typeof window.ClipboardItem === 'undefined') throw new Error('unsupported');
-    var sh = buildSheetSVG(diags, exportState(state));
-    var blob = await rasterizeToBlob(sh.svg, sh.w, sh.h, EXPORT_SCALE, sheetBackground());
-    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    var blob = await cardImageBlob(diags);
+    await writeImageBlobToClipboard(blob);
     toast(label + ' ' + count + '장 이미지 복사됨 (카톡 Ctrl+V)', null, 3200);
     return true;
   } catch (err){
@@ -3170,34 +3180,55 @@ function toggleCopyPopover(){
 }
 
 /* ============================================================
-   코드표 복사 · 붙여넣기 (내부 클립보드 + 시스템 클립보드 JSON 태그)
-   - Ctrl+C: 선택된 카드(1장 이상, 문서 순서) 깊은 복사
-   - Ctrl+V: 클립보드 항목을 새 ID로 순서대로 삽입 (선택 있으면 마지막 선택 카드 뒤, 없으면 맨 뒤)
+   코드표 복사 · 붙여넣기 (앱 내부 클립보드 + 시스템 클립보드에는 PNG 이미지만)
+   - Ctrl+C / 「복사」 / 「전체 복사」: 코드표 JSON은 앱 내부 클립보드(메모리 + localStorage)에만 저장하고,
+     시스템 클립보드에는 「📋 이미지 복사」와 똑같은 가로 합성 PNG(image/png)만 쓴다.
+     (예전처럼 text/plain에 JSON 태그를 쓰면 카톡·워드 등이 이미지 대신 텍스트를 붙여넣는다)
+   - Ctrl+V: 내부 클립보드(메모리 → localStorage)의 항목을 새 ID로 순서대로 삽입 (선택 있으면 마지막 선택 카드 뒤, 없으면 맨 뒤).
+     내부 클립보드가 없으면 시스템 클립보드에 남아 있는 구버전 chord-diagram-clipboard-v1: JSON 텍스트만 호환 인식.
    - 전체 복사/전체 붙여넣기: 현재 묶음의 모든 카드를 통째로 복사/삽입 (다른 묶음·문서로 이동해 붙여넣기)
    ============================================================ */
-function writeSystemClipJson(kind){
+function saveInternalClipboard(kind, items){
+  cardClipboard = { kind: kind, items: clone(items) };
   try {
-    if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') return;
-    var payload = { app: 'chord-diagram-studio', v: 1, kind: kind, orientation: state.orientation === 'horizontal' ? 'horizontal' : 'vertical', diagrams: state.diagrams };
-    var txt = CD_CLIP_TAG + JSON.stringify(payload);
-    var pr = navigator.clipboard.writeText(txt);
-    if (pr && typeof pr.catch === 'function') pr.catch(function(){});
+    localStorage.setItem(CLIP_INTERNAL_KEY, JSON.stringify({ v: 1, kind: kind, items: cardClipboard.items, savedAt: Date.now() }));
   } catch (e){}
+}
+function loadInternalClipboard(){
+  try {
+    var raw = localStorage.getItem(CLIP_INTERNAL_KEY);
+    if (!raw) return null;
+    var o = JSON.parse(raw);
+    if (o && Array.isArray(o.items) && o.items.length){
+      cardClipboard = { kind: o.kind === 'all' ? 'all' : 'selection', items: o.items };
+      return cardClipboard;
+    }
+  } catch (e){}
+  return null;
+}
+/* Ctrl+C·복사 버튼: 시스템 클립보드에 PNG만 기록 — 실패해도 내부 복사는 이미 끝났으므로 안내만 */
+function copyCardsImageToClipboard(diags){
+  try {
+    return cardImageBlob(diags).then(function(blob){ return writeImageBlobToClipboard(blob); }).then(function(){ return true; }).catch(function(){
+      toast('이 브라우저에서는 이미지 복사가 막혀 있어요 — 「PNG 저장」을 이용해 주세요', 'warn', 3600);
+      return false;
+    });
+  } catch (e){ return Promise.resolve(false); }
 }
 function copySelectedCards(){
   syncSelection();
   var list = selectedDiagList();
   if (!list.length){ toast('복사할 코드를 먼저 선택하세요', 'warn'); return false; }
-  cardClipboard = { kind: 'selection', items: clone(list), fromDel: 0 };
-  writeSystemClipJson('selection');
+  saveInternalClipboard('selection', list);
   toast(list.length === 1 ? '코드표 복사됨' : ('코드표 ' + list.length + '개 복사됨'));
+  copyCardsImageToClipboard(list);
   return true;
 }
 function copyAllCards(){
   if (!state.diagrams.length){ toast('복사할 코드표가 없어요', 'warn'); return false; }
-  cardClipboard = { kind: 'all', items: clone(state.diagrams) };
-  writeSystemClipJson('all');
+  saveInternalClipboard('all', state.diagrams);
   toast('전체 ' + state.diagrams.length + '개 복사됨');
+  copyCardsImageToClipboard(state.diagrams.slice());
   return true;
 }
 function insertClipboardItems(items, opts){
@@ -3226,10 +3257,12 @@ function insertClipboardItems(items, opts){
   return true;
 }
 function pasteCards(){
+  // 새로고침·다른 탭에서도 붙여넣을 수 있게 localStorage의 내부 클립보드를 먼저 확인
+  loadInternalClipboard();
   if (cardClipboard && cardClipboard.items && cardClipboard.items.length){
     return insertClipboardItems(cardClipboard.items);
   }
-  // 내부 클립보드가 비어 있으면 시스템 클립보드의 JSON 태그를 시도 (권한 거부 시 조용히 실패)
+  // 내부 클립보드가 비어 있으면 시스템 클립보드에 남은 구버전 JSON 태그를 시도 (권한 거부 시 조용히 실패)
   trySystemClipboardRead().then(function(items){
     if (items && items.length){ cardClipboard = { kind: 'system', items: clone(items) }; insertClipboardItems(items); }
     else toast('복사한 코드표가 없어요 — 카드를 선택하고 복사(Ctrl+C)를 먼저 눌러 주세요', 'warn');
@@ -3749,12 +3782,15 @@ function bindEvents(){
         if (tgt && tgt.id === 'titleEditor') return;
         e.preventDefault(); redo(); return;
       }
-      // 입력칸/편집 가능 요소 포커스 중에는 브라우저 기본 텍스트 복사·붙여넣기 유지
+      // 입력칸/편집 가능 요소 포커스 중이거나 텍스트를 드래그 선택한 상태에서는 브라우저 기본 텍스트 복사·붙여넣기 유지
       var modalOpen = ['confirmWrap', 'promptWrap', 'dictWrap', 'dictEditWrap', 'syncWrap'].some(function(id){ var w = $(id); return w && w.classList.contains('open'); });
-      if (k === 'c' && !isField && !modalOpen){
+      var textSelected = false;
+      try { var gsel = window.getSelection ? window.getSelection() : null; textSelected = !!(gsel && !gsel.isCollapsed && String(gsel).length > 0); } catch (err){}
+      var textEditing = isField || textSelected;
+      if (k === 'c' && !textEditing && !modalOpen){
         e.preventDefault(); copySelectedCards(); return;
       }
-      if (k === 'v' && !isField && !modalOpen){
+      if (k === 'v' && !textEditing && !modalOpen){
         e.preventDefault(); pasteCards(); return;
       }
       if (k === 'a' && !isField && !modalOpen){
@@ -4167,6 +4203,7 @@ function init(){
   loadViewPrefs();
   applyViewPrefs(state);
   sel = null; workDirty = false;
+  cardClipboard = null; loadInternalClipboard();   // 내부 클립보드(localStorage) 복원 — 새로고침 후에도 Ctrl+V 붙여넣기
   buildDict();
   lastLibSig = libSignature();
   bindEvents();
