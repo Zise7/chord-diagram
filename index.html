@@ -4252,6 +4252,12 @@ window.ChordDiagram = {
 };
 
 init();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js?v=1', { updateViaCache: 'none' }).catch(function () {});
+  });
+}
 </script>
 </body>
 </html>
