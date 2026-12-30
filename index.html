@@ -277,6 +277,14 @@ body.sidebar-open .sb-backdrop{opacity:1;pointer-events:auto}
 .copy-pop button{width:100%;padding:8px 10px;font-size:12.5px;font-weight:800;text-align:left;display:flex;align-items:center;justify-content:space-between}
 .copy-pop button span{font-weight:700;font-size:11.5px;opacity:.85}
 .copy-pop button:disabled{opacity:.42}
+
+/* ===== 누르는 요소만 꾹 누르기 글자 드래그 방지 =====
+   버튼·탭·운지표 카드·색상 스와치·예시 코드 칩 같은 '버튼 형식' 컨트롤에만 적용한다.
+   입력칸(input·select)·설명 문구·동기화 SQL·사전 안내는 그대로 선택·복사된다. */
+button,[role="button"],summary,.chip,.fbtn,.tg,.sw,.ftab,.card,.card-actions button,.card-idx,
+.dc-svg,.sheet-item,.si-main,.mini-btn,.icon-btn,.preset-item{
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+}
 </style>
 </head>
 <body>
@@ -4255,7 +4263,7 @@ init();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=1', { updateViaCache: 'none' }).catch(function () {});
+    navigator.serviceWorker.register('./sw.js?v=2', { updateViaCache: 'none' }).catch(function () {});
   });
 }
 </script>
