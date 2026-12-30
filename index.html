@@ -941,6 +941,10 @@ function dictStandardSt(){
 function dictHaystack(e){
   return [e.title, e.root, e.qualLabel, e.kor, e.formLabel, (e.form === 'open' ? '오픈 기본 open' : '')].join(' ').toLowerCase();
 }
+// 코드 사전 검색용 임시표 정규화 — 영문 ASCII(#, b)와 음악 기호(♯, ♭)를 같은 글자로 맞춘다 (C# ↔ C♯, Eb ↔ E♭)
+function normDictSearch(s){
+  return String(s == null ? '' : s).replace(/♯/g, '#').replace(/♭/g, 'b');
+}
 function renderDict(){
   var body = $('dictBody');
   if (!body) return;
@@ -949,16 +953,17 @@ function renderDict(){
   $$('#dictQualSeg button').forEach(function(b){ b.classList.toggle('active', b.dataset.qual === f.qual); });
   $$('#dictFormSeg button').forEach(function(b){ b.classList.toggle('active', b.dataset.form === f.form); });
   setVal($('dictSearch'), f.q);
-  var qraw = (f.q || '').trim();
+  var qraw = normDictSearch((f.q || '').trim());
   var q = qraw.toLowerCase();
   var list = DICT_ENTRIES.filter(function(e){
     if (f.root && e.root !== f.root) return false;
     if (f.qual !== 'all' && e.q !== f.qual) return false;
     if (f.form && e.form !== f.form) return false;
     if (q){
-      var other = [e.root, e.qualLabel, e.kor, e.formLabel, (e.form === 'open' ? '오픈 기본 open' : '')].join(' ').toLowerCase();
+      var other = normDictSearch([e.root, e.qualLabel, e.kor, e.formLabel, (e.form === 'open' ? '오픈 기본 open' : '')].join(' ')).toLowerCase();
       // M7(메이저세븐)와 m7(마이너세븐)은 대소문자로 구분 — 코드명은 대소문자를 지켜 매칭하고, 나머지 필드는 소문자로 매칭
-      var titleHit = (e.title.indexOf(qraw) >= 0) || (qraw === qraw.toLowerCase() && e.title.toLowerCase().indexOf(q) >= 0);
+      var tNorm = normDictSearch(e.title);
+      var titleHit = (tNorm.indexOf(qraw) >= 0) || (qraw === qraw.toLowerCase() && tNorm.toLowerCase().indexOf(q) >= 0);
       if (!titleHit && other.indexOf(q) < 0) return false;
     }
     return true;
