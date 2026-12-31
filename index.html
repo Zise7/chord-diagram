@@ -946,12 +946,27 @@ function dictEntryToDiagram(entry, id){
 function dictStandardSt(){
   return { strings: 6, tuning: ['E', 'A', 'D', 'G', 'B', 'E'], showTuning: true, showFingers: true, showMarks: true, bg: 'white', bgColor: '#ffffff', cols: 3, orientation: 'vertical' };
 }
-function dictHaystack(e){
-  return [e.title, e.root, e.qualLabel, e.kor, e.formLabel, (e.form === 'open' ? '오픈 기본 open' : '')].join(' ').toLowerCase();
-}
 // 코드 사전 검색용 임시표 정규화 — 영문 ASCII(#, b)와 음악 기호(♯, ♭)를 같은 글자로 맞춘다 (C# ↔ C♯, Eb ↔ E♭)
 function normDictSearch(s){
   return String(s == null ? '' : s).replace(/♯/g, '#').replace(/♭/g, 'b');
+}
+// 설명·폼 검색용 문자열 — 코드명(title)·한글 설명(kor)·폼 라벨만 소문자로 비교한다 (영문 성질 이름·루트 글자는 여기 섞지 않는다)
+function dictHaystack(e){
+  return normDictSearch([e.title, e.kor, e.formLabel, (e.form === 'open' ? '오픈 기본 open' : '')].join(' ')).toLowerCase();
+}
+// 코드명 검색어 해석 — '루트'(E, C#, Eb) · '성질'(M, m, M7, 7, m7) · '루트+성질'(Am7, CM7, EbM7)
+// 성질의 대소문자는 지킨다(M7 메이저세븐 ↔ m7 마이너세븐 ↔ 7 도미넌트세븐). 해석되지 않으면 null → 한글 설명·폼 검색으로.
+var DICT_QUAL_TOKENS = { 'M': '', 'm': 'm', 'M7': 'M7', '7': '7', 'm7': 'm7' };
+function parseDictChordQuery(qraw){
+  var m = /^([A-Ga-g])([#b]?)(.*)$/.exec(qraw);
+  if (m){
+    var rest = m[3];
+    if (rest === '') return { root: m[1].toUpperCase() + m[2], qual: undefined };
+    if (Object.prototype.hasOwnProperty.call(DICT_QUAL_TOKENS, rest)) return { root: m[1].toUpperCase() + m[2], qual: DICT_QUAL_TOKENS[rest] };
+    return null;
+  }
+  if (Object.prototype.hasOwnProperty.call(DICT_QUAL_TOKENS, qraw)) return { root: null, qual: DICT_QUAL_TOKENS[qraw] };
+  return null;
 }
 function renderDict(){
   var body = $('dictBody');
@@ -962,17 +977,19 @@ function renderDict(){
   $$('#dictFormSeg button').forEach(function(b){ b.classList.toggle('active', b.dataset.form === f.form); });
   setVal($('dictSearch'), f.q);
   var qraw = normDictSearch((f.q || '').trim());
-  var q = qraw.toLowerCase();
+  var chordQ = qraw ? parseDictChordQuery(qraw) : null;
+  // 한글 검색어: '이폼' → E폼, '에이폼' → A폼 (자판으로 소리 내어 친 폼 이름)
+  var qdesc = qraw.toLowerCase().replace(/에이폼/g, 'a폼').replace(/이폼/g, 'e폼');
   var list = DICT_ENTRIES.filter(function(e){
     if (f.root && e.root !== f.root) return false;
     if (f.qual !== 'all' && e.q !== f.qual) return false;
     if (f.form && e.form !== f.form) return false;
-    if (q){
-      var other = normDictSearch([e.root, e.qualLabel, e.kor, e.formLabel, (e.form === 'open' ? '오픈 기본 open' : '')].join(' ')).toLowerCase();
-      // M7(메이저세븐)와 m7(마이너세븐)은 대소문자로 구분 — 코드명은 대소문자를 지켜 매칭하고, 나머지 필드는 소문자로 매칭
-      var tNorm = normDictSearch(e.title);
-      var titleHit = (tNorm.indexOf(qraw) >= 0) || (qraw === qraw.toLowerCase() && tNorm.toLowerCase().indexOf(q) >= 0);
-      if (!titleHit && other.indexOf(q) < 0) return false;
+    if (qraw){
+      if (chordQ){
+        // 코드명 검색: 루트·성질만 대소문자(성질) 지켜 정확히 맞춘다 — 폼 라벨(E폼)·영문 설명(major/minor/dom7)과 섞지 않는다
+        if (chordQ.root != null && normDictSearch(e.root).toLowerCase() !== chordQ.root.toLowerCase()) return false;
+        if (chordQ.qual !== undefined && e.q !== chordQ.qual) return false;
+      } else if (dictHaystack(e).indexOf(qdesc) < 0) return false;
     }
     return true;
   });
@@ -4263,7 +4280,7 @@ init();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=2', { updateViaCache: 'none' }).catch(function () {});
+    navigator.serviceWorker.register('./sw.js?v=3', { updateViaCache: 'none' }).catch(function () {});
   });
 }
 </script>
