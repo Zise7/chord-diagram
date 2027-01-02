@@ -1587,8 +1587,64 @@ function libSignature(){
   return parts.join('|');
 }
 var lastLibSig = null;
+/* 다른 탭이 저장한 최신 보관함과 id·updatedAt 기준으로 병합한다 — 다른 탭이 추가한 코드표를 덮어 유실하지 않게 */
+function syncDocFromStateObj(st){
+  return normalizeRemoteDoc({
+    sheets: (st && st.sheets) || [], folders: (st && st.folders) || [],
+    deletedIds: (st && st.deletedIds) || {}, custom: (st && st.dictCustom) || null,
+    libUpdatedAt: (st && st.libUpdatedAt) || 0
+  });
+}
+function adoptDocLists(doc){
+  state.folders = (doc.folders || []).map(function(f){
+    return { id: f.id, name: String(f.name || '').slice(0, 40), createdAt: Number(f.createdAt) || Date.now(), updatedAt: Number(f.updatedAt) || Number(f.createdAt) || Date.now() };
+  });
+  state.sheets = (doc.sheets || []).map(normalizeSheetRecord).filter(Boolean);
+  if (!state.sheets.length) state.sheets.push(makeBlankSheet('', ''));
+  state.deletedIds = {};
+  var del = doc.deletedIds || {};
+  Object.keys(del).forEach(function(k){ var t = Number(del[k]); if (k && isFinite(t) && t > 0) state.deletedIds[k] = Math.round(t); });
+  state.dictCustom = normalizeDictCustom(doc.custom);
+  if (Number(doc.libUpdatedAt) > (Number(state.libUpdatedAt) || 0)) state.libUpdatedAt = Number(doc.libUpdatedAt);
+  if (!state.sheets.some(function(s){ return s.id === state.currentSheetId; })) state.currentSheetId = state.sheets[0].id;
+}
+function mergeDiskLibraryIntoState(){
+  var raw = null;
+  try { raw = localStorage.getItem(STORE_KEY); } catch (e) { raw = null; }
+  if (!raw) return false;
+  var disk = null;
+  try { disk = JSON.parse(raw); } catch (e) { disk = null; }
+  if (!disk || !Array.isArray(disk.sheets) || !disk.sheets.length) return false;
+  var localDoc = buildSyncDoc();
+  var diskDoc = syncDocFromStateObj(disk);
+  if (!diskDoc) return false;
+  if (syncContentSig(localDoc) === syncContentSig(diskDoc)) return false;
+  var res = mergeSyncDocs(localDoc, diskDoc);
+  if (!res.localChanged) return false;
+  adoptDocLists(res.doc);
+  return true;
+}
+function applyExternalState(rawStr){
+  var disk = null;
+  try { disk = JSON.parse(rawStr || 'null'); } catch (e) { return; }
+  if (!disk || !Array.isArray(disk.sheets) || !disk.sheets.length) return;
+  var localDoc = buildSyncDoc();
+  var diskDoc = syncDocFromStateObj(disk);
+  if (!diskDoc) return;
+  if (syncContentSig(localDoc) === syncContentSig(diskDoc)) return;
+  var res = mergeSyncDocs(localDoc, diskDoc);
+  if (!res.localChanged) return;
+  var ae = document.activeElement;
+  if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName || '')){
+    adoptDocLists(res.doc);
+    lastLibSig = libSignature();
+    return;
+  }
+  applySyncDoc(clone(res.doc));
+}
 function doSave(){
   if (workDirty){ if (syncCurrentSheet()) workDirty = false; if (typeof renderSheetList === 'function') renderSheetList(); }
+  try { mergeDiskLibraryIntoState(); } catch (e) {}
   var sig = libSignature();
   var changed = (lastLibSig !== null && sig !== lastLibSig);
   lastLibSig = sig;
@@ -4213,6 +4269,12 @@ function bindSyncEvents(){
   document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') autoSync(); });
   window.addEventListener('focus', autoSync);
   window.addEventListener('online', autoSync);
+  /* 다중 탭 — 다른 탭이 보관함을 저장하면(storage) 이 탭도 id·updatedAt 기준으로 병합해 따라간다.
+     입력칸에 포커스가 있으면 화면은 다시 그리지 않고 메모리 목록만 맞춘다(포커스·커서 보호). */
+  window.addEventListener('storage', function(e){
+    if (!e || e.key !== STORE_KEY || !e.newValue) return;
+    applyExternalState(e.newValue);
+  });
 }
 function initSync(){
   loadSyncConfig();
@@ -4280,7 +4342,7 @@ init();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=3', { updateViaCache: 'none' }).catch(function () {});
+    navigator.serviceWorker.register('./sw.js?v=4', { updateViaCache: 'none' }).catch(function () {});
   });
 }
 </script>

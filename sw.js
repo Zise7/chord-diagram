@@ -1,7 +1,7 @@
 /* 코드운지표 스튜디오 — 오프라인 서비스 워커 (v3)
    HTML 문서·매니페스트(*.webmanifest)는 network-first(cache: 'no-store') + 오프라인 캐시 fallback,
    정적 자산은 cache-first. Supabase 등 외부 origin 요청은 절대 가로채지 않는다. */
-var CACHE_NAME = 'chord-diagram-v3';
+var CACHE_NAME = 'chord-diagram-v4';
 var ASSETS = [
   './',
   './index.html'
